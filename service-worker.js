@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "jiugong-name-study-v1";
+const CACHE_NAME = "jiugong-name-study-v2";
 
 const FILES_TO_CACHE = [
   "./",
