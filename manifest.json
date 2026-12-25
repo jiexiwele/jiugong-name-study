@@ -1,0 +1,14 @@
+
+{
+  "name": "九宮姓名學計算機",
+  "short_name": "九宮姓名學",
+  "description": "離線九宮姓名學筆畫計算工具",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "zh-Hant",
+  "icons": []
+}
