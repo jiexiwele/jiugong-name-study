@@ -82433,15 +82433,15 @@
       "character": "政",
       "codePoint": "U+653F",
       "sourceStrokes": 8,
-      "appliedStrokes": 8,
+      "appliedStrokes": 9,
       "kangxiOriginalStrokes": 8,
       "hasExactKangxiEntry": true,
       "entryHeading": "【卯集下】【攴字部】",
       "radical": "攴",
-      "status": "verified",
-      "statusLabel": "原文筆畫一致",
+      "status": "conflict",
+      "statusLabel": "老師確認採用9畫（與康熙原文8畫不同）",
       "canCalculate": true,
-      "note": "資料集筆畫數與康熙原文明確記載一致。"
+      "note": "老師已確認姓名學計算採用9畫。原始資料及康熙原文記載仍為8畫，保留原始紀錄，計算時採用老師確認的9畫。"
     },
     "敀": {
       "character": "敀",
