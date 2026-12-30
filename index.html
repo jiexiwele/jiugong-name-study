@@ -1,1960 +1,1438 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F7F7F0">
-  <link rel="manifest" href="./manifest.json">
-  <title>九宮姓名學計算機</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    :root {
-      --page: #F7F7F0;
-      --white: #FFFFFF;
-      --green: #344D3A;
-      --green-light: #E9EDE3;
-      --yellow: #F1EFAF;
-      --text: #29372D;
-      --muted: #858C81;
-      --line: #E8EAE2;
-      --soft: #F5F6F1;
-      --stroke-blue: #263F68;
-      --grid-red: #A33D3D;
-    }
-
-    body {
-      margin: 0;
-      padding: 30px 36px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--page);
-      color: var(--text);
-    }
-
-    main {
-      max-width: 1240px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 28px;
-    }
-
-    h1 {
-      font-size: 27px;
-      letter-spacing: 2px;
-      margin: 0;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 1px;
-      margin-top: 7px;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.65fr);
-      gap: 22px;
-      align-items: start;
-    }
-
-    .section {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 25px;
-      box-shadow: 0 4px 18px rgba(42, 58, 43, 0.035);
-      min-width: 0;
-    }
-
-    h2 {
-      font-size: 18px;
-      margin: 0;
-      font-weight: 650;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .section-tag {
-      color: #64745E;
-      background: #F0F2E9;
-      border-radius: 20px;
-      padding: 5px 10px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 9px;
-    }
-
-    .input-wrap {
-      width: 100%;
-      max-width: 330px;
-      min-width: 0;
-    }
-
-    .name-input {
-      display: block;
-      width: 100%;
-      height: 46px;
-      padding: 0 13px;
-      border: 1px solid #DDE1D7;
-      border-radius: 9px;
-      background: #FAFBF8;
-      font-size: 17px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .name-input:focus {
-      border-color: #829579;
-      box-shadow: 0 0 0 3px rgba(130, 149, 121, 0.12);
-      background: white;
-    }
-
-    .history {
-      width: 100%;
-      height: 42px;
-      margin-top: 8px;
-      padding: 7px 0;
-      overflow: hidden;
-      visibility: hidden;
-    }
-
-    .history.has-records { visibility: visible; }
-
-    .history-line {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      width: 100%;
-      height: 28px;
-      gap: 7px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-
-    .history-title {
-      flex: 0 0 auto;
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-
-    .history-list {
-      display: flex;
-      align-items: center;
-      flex: 1 1 auto;
-      min-width: 0;
-      gap: 6px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-
-    .history-item {
-      flex: 0 0 auto;
-      max-width: 66px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      border: 1px solid #E5E8DF;
-      background: #FAFBF8;
-      color: #52634F;
-      padding: 4px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-      line-height: 1.4;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .history-item:hover {
-      background: var(--green-light);
-      border-color: #D6DECE;
-    }
-
-    .history-item:focus-visible {
-      outline: 2px solid #829579;
-      outline-offset: 2px;
-    }
-
-    .type-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 12px;
-    }
-
-    .type-group { min-width: 0; }
-
-    .type-label {
-      font-size: 13px;
-      color: #70796E;
-      margin-bottom: 8px;
-    }
-
-    .type-options {
-      display: flex;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 9px;
-      background: var(--soft);
-    }
-
-    .type-button {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: #596257;
-      padding: 9px 5px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .type-button.active {
-      background: var(--green);
-      color: white;
-      box-shadow: 0 2px 5px rgba(30, 50, 34, 0.12);
-    }
-
-    .buttons {
-      display: flex;
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .primary {
-      flex: 1;
-      height: 43px;
-      border: none;
-      border-radius: 9px;
-      background: var(--green);
-      color: white;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .primary:hover { background: #263D2C; }
-
-    .secondary {
-      min-width: 82px;
-      height: 43px;
-      border: none;
-      border-radius: 9px;
-      background: #F0F1EB;
-      color: #566052;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .secondary:hover { background: #E8EAE1; }
-
-    .message {
-      min-height: 20px;
-      margin-top: 13px;
-      font-size: 13px;
-      color: #A66D45;
-      line-height: 1.5;
-    }
-
-    .dictionary-status {
-      margin-top: 3px;
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .dictionary-status.ready { color: #64745E; }
-    .dictionary-status.error { color: #A66D45; }
-
-    .result-section { min-height: 330px; }
-
-    .result-placeholder {
-      min-height: 245px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border: 1px dashed #E2E6DC;
-      border-radius: 12px;
-      background: #FCFCF9;
-      padding: 25px;
-    }
-
-    .result-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 23px;
-      margin-bottom: 15px;
-    }
-
-    .result-title {
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .result-description {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .result-content { display: none; }
-    .result-content.visible { display: block; }
-
-    .name-strokes {
-      width: min(100%, 430px);
-      aspect-ratio: 9 / 16;
-      min-height: 620px;
-      margin: 0 auto;
-      padding: 34px 22px;
-      background: #FAFBF8;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      display: grid;
-      grid-template-columns: 0.75fr 0.9fr 1.65fr 0.9fr;
-      align-items: stretch;
-      gap: 7px;
-      overflow: hidden;
-    }
-
-    .result-column {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      text-align: center;
-    }
-
-    .column-heading { display: none; }
-
-    .character-rows {
-      display: grid;
-      grid-auto-rows: 64px;
-      align-content: start;
-    }
-
-    .character-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-    }
-
-    .character {
-      font-size: 29px;
-      font-weight: 650;
-      color: var(--green);
-      line-height: 1.3;
-    }
-
-    .character-stroke {
-      font-size: 25px;
-      font-weight: 650;
-      color: var(--stroke-blue);
-      line-height: 1.3;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .character-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      min-height: 64px;
-    }
-
-    .adjustment-mark {
-      font-size: 12px;
-      line-height: 1.1;
-      font-weight: 650;
-      color: var(--grid-red);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .adjustment-placeholder {
-      height: 13px;
-      visibility: hidden;
-    }
-
-    /* 命宮與遷移宮使用相同定位，讓標題與數字水平對齊 */
-    .total-area,
-    .migration-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 3px;
-      margin-top: 18px;
-      padding-top: 8px;
-      min-height: 82px;
-    }
-
-    .total-label {
-      font-size: 12px;
-      color: #737D70;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-
-    .total-number {
-      font-size: 25px;
-      font-weight: 700;
-      color: var(--grid-red);
-      line-height: 1.3;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .total-elements {
-      display: grid;
-      grid-template-rows: auto;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .total-element-row {
-      display: grid;
-      justify-content: center;
-      column-gap: 1px;
-    }
-
-    .total-element {
-      font-size: 25px;
-      font-weight: 500;
-      color: #737D70;
-      line-height: 1.3;
-    }
-
-    /* 命宮星名稱 */
-
-    .total-star {
-      margin-top: 2px;
-      font-size: 16px;
-      color: #c34a36 !important;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-
-    .grid-column {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100%;
-    }
-
-    .grid-name {
-      font-size: 12px;
-      font-weight: 500;
-      color: #737D70;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-
-    .grid-rows {
-      display: grid;
-      grid-auto-rows: 64px;
-      align-content: start;
-    }
-
-    .grid-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .grid-value-line {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 3px;
-      white-space: nowrap;
-    }
-
-    .grid-number {
-      font-size: 25px;
-      font-weight: 700;
-      color: var(--grid-red);
-      line-height: 1.3;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .grid-element {
-      font-size: 25px;
-      font-weight: 500;
-      color: #737D70;
-      line-height: 1.3;
-    }
-
-    .migration-number {
-      font-size: 25px;
-      font-weight: 700;
-      color: var(--grid-red);
-      line-height: 1.3;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .special-rows {
-      display: grid;
-      grid-template-rows: repeat(2, minmax(130px, auto));
-      align-content: start;
-    }
-
-    .special-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .special-label {
-      font-size: 12px;
-      color: #6F796B;
-      white-space: nowrap;
-    }
-
-    .special-number {
-      font-size: 25px;
-      font-weight: 650;
-      color: var(--green);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .source-note {
-      width: min(100%, 430px);
-      margin: 16px auto 0;
-      padding: 12px 14px;
-      border-radius: 9px;
-      background: #F7F8F4;
-      color: #727B6F;
-      font-size: 12px;
-      line-height: 1.7;
-      word-break: break-word;
-    }
-
-    .source-note:empty { display: none; }
-
-    .error-panel {
-      display: none;
-      margin-top: 16px;
-      padding: 15px;
-      border: 1px solid #EADFD4;
-      background: #FCF8F4;
-      border-radius: 10px;
-      color: #8C6248;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .error-panel.visible { display: block; }
-
-    .error-character {
-      font-weight: 650;
-      color: #7C5038;
-    }
-
-    .error-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
-    }
-
-    .result-placeholder.hidden { display: none; }    /* ===== 新版五宮介面 ===== */
-    :root {
-      --page: #F2F3F1;
-      --ink: #FFFFFF;
-      --accent: #E7FE55;
-      --graphite: #343A40;
-      --jade: #A6CFB8;
-      --pink: #DC308F;
-      --pink-soft: #D0A8C9;
-      --ocean: #457BF1;
-      --migration-orange: #D88968;
-    }
-
-    body { background: #F2F3F1; color: #252B2F; }
-    .section { border-radius: 18px; box-shadow: 0 10px 30px rgba(30,38,42,.06); }
-    .result-section { background: #20252A; border-color: #343A40; color: #FFFFFF; }
-    .result-section h2 { color: #FFFFFF; }
-    .result-placeholder {
-      border-color: rgba(255,255,255,.18);
-      background: #292F35;
-      color: #FFFFFF;
-    }
-    .result-title { color: #FFFFFF; }
-    .result-description { color: rgba(255,255,255,.68); }
-    .result-icon { background: rgba(231,254,85,.12); color: #E7FE55; }
-    .result-subheading {
-      width: min(100%, 430px);
-      margin: 24px auto 10px;
-      color: rgba(255,255,255,.72);
-      font-size: 12px;
-      letter-spacing: 1.2px;
-    }
-
-    .name-strokes {
-      background: #292F35;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 14px;
-    }
-    .character { color: #FFFFFF; }
-    .character-stroke, .grid-number, .migration-number, .total-number { color: #E7FE55; }
-    .total-label, .grid-name, .total-element, .grid-element, .special-label { color: rgba(255,255,255,.78); }
-    .total-star { color: #E7FE55 !important; }
-    .special-number { color: #FFFFFF; }
-
-    .palace-dashboard {
-      width: min(100%, 680px);
-      margin: 22px auto 0;
-      color: #FFFFFF;
-    }
-    .palace-cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px;
-    }
-    .palace-card {
-      position: relative;
-      min-width: 0;
-      min-height: 154px;
-      padding: 17px 18px;
-      overflow: hidden;
-      isolation: isolate;
-      text-align: left;
-      color: #FFFFFF;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 15px;
-      background: #171B20;
-      cursor: pointer;
-      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
-    }
-    .palace-card::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: -2px;
-      opacity: .72;
-      filter: blur(19px);
-      pointer-events: none;
-    }
-    .palace-card:hover { transform: translateY(-2px); }
-    .palace-card:focus-visible { outline: 2px solid #E7FE55; outline-offset: 3px; }
-    .palace-card.is-selected {
-      border-color: #E7FE55;
-      box-shadow: 0 0 0 1px rgba(231,254,85,.28), 0 10px 28px rgba(0,0,0,.22);
-    }
-    .palace-card--destiny {
-      grid-column: 1 / -1;
-      min-height: 188px;
-      padding: 22px 24px;
-      background: linear-gradient(125deg, #493D4B 0%, #655064 55%, #343A40 100%);
-    }
-    .palace-card--destiny::before {
-      background: radial-gradient(ellipse at 80% 0%, #D99A91 0%, transparent 62%);
-    }
-    .palace-card--heaven { background: linear-gradient(135deg, #253B32, #344D42 72%, #202A27); }
-    .palace-card--heaven::before { background: radial-gradient(ellipse at 100% 0%, #A6CFB8 0%, transparent 65%); }
-    .palace-card--personality { background: linear-gradient(135deg, #48233A, #72264F 70%, #392332); }
-    .palace-card--personality::before { background: radial-gradient(ellipse at 100% 0%, #D0A8C9 0%, #DC308F 35%, transparent 70%); }
-    .palace-card--earth { background: linear-gradient(135deg, #111B2C, #14213A 70%, #101722); }
-    .palace-card--earth::before { background: radial-gradient(ellipse at 100% 0%, #457BF1 0%, transparent 68%); }
-    .palace-card--migration { background: linear-gradient(135deg, #49352F, #704B3E 70%, #292D37); }
-    .palace-card--migration::before { background: radial-gradient(ellipse at 100% 0%, #457BF1 0%, #D88968 35%, transparent 72%); }
-
-    .palace-topline {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: relative;
-    }
-    .palace-title {
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: .6px;
-    }
-    .palace-subtitle {
-      display: block;
-      margin-top: 4px;
-      color: rgba(255,255,255,.78);
-      font-size: 12px;
-      letter-spacing: .4px;
-    }
-    .palace-numberline {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin-top: 19px;
-    }
-    .palace-number {
-      color: #FFFFFF;
-      font-size: 39px;
-      font-weight: 720;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: .5px;
-    }
-    .palace-element {
-      color: #FFFFFF;
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .palace-card--destiny .palace-number { font-size: 52px; }
-    .palace-card--destiny .palace-title { font-size: 19px; }
-    .palace-card-hint {
-      margin-top: 12px;
-      color: #E7FE55;
-      font-size: 11px;
-      letter-spacing: .5px;
-    }
-    .palace-arrow {
-      color: #E7FE55;
-      font-size: 17px;
-      transition: transform .2s ease;
-    }
-    .palace-card.is-selected .palace-arrow { transform: rotate(180deg); }
-
-    .palace-explanation {
-      margin-top: 14px;
-      padding: 19px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 15px;
-      background: #292F35;
-      color: #FFFFFF;
-    }
-    .explanation-heading {
-      margin-bottom: 13px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-    .explanation-switch {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      margin-bottom: 15px;
-      border-radius: 9px;
-      background: #171B20;
-    }
-    .explanation-switch button {
-      border: 0;
-      border-radius: 6px;
-      padding: 8px 13px;
-      background: transparent;
-      color: rgba(255,255,255,.72);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .explanation-switch button.active {
-      background: #E7FE55;
-      color: #20252A;
-      font-weight: 700;
-    }
-    .explanation-placeholder {
-      color: rgba(255,255,255,.7);
-      font-size: 13px;
-      line-height: 1.8;
-    }
-    .star-meaning-card {
-      margin-top: 14px;
-      padding: 17px 19px;
-      border: 1px solid rgba(231,254,85,.2);
-      border-radius: 14px;
-      background: linear-gradient(120deg, #292F35, #22272D);
-    }
-    .star-meaning-heading {
-      color: rgba(255,255,255,.72);
-      font-size: 11px;
-      letter-spacing: 1px;
-    }
-    .star-meaning-name {
-      margin-top: 8px;
-      color: #FFFFFF;
-      font-size: 17px;
-      font-weight: 700;
-    }
-    .star-meaning-placeholder {
-      margin-top: 5px;
-      color: rgba(255,255,255,.58);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .source-note {
-      background: #292F35;
-      color: rgba(255,255,255,.68);
-      border: 1px solid rgba(255,255,255,.1);
-    }
-
-    @media (max-width: 520px) {
-      .palace-cards { gap: 9px; }
-      .palace-card { min-height: 142px; padding: 14px 13px; }
-      .palace-card--destiny { min-height: 166px; padding: 18px; }
-      .palace-title { font-size: 14px; }
-      .palace-subtitle { font-size: 11px; }
-      .palace-number { font-size: 33px; }
-      .palace-card--destiny .palace-number { font-size: 45px; }
-      .palace-element { font-size: 15px; }
-    }
-
-    @media (max-width: 760px) {
-      body { padding: 22px 16px; }
-      header { margin-bottom: 22px; }
-      h1 { font-size: 23px; }
-
-      .layout {
-        grid-template-columns: 1fr;
-        gap: 15px;
-      }
-
-      .section { padding: 21px; }
-      .input-wrap { max-width: 100%; }
-      .result-placeholder { min-height: 190px; }
-    }
-
-    @media (max-width: 430px) {
-      .name-strokes {
-        padding: 28px 12px;
-        grid-template-columns: 0.7fr 0.85fr 1.55fr 0.8fr;
-        gap: 4px;
-      }
-
-      .character { font-size: 26px; }
-
-      .character-stroke,
-      .grid-number,
-      .grid-element,
-      .migration-number,
-      .total-number,
-      .total-element,
-      .special-number {
-        font-size: 22px;
-      }
-
-      .grid-name,
-      .total-label { font-size: 11px; }
-
-      .special-label { font-size: 10px; }
-    }
-
-    @media (max-width: 380px) {
-      .name-strokes {
-        padding: 24px 8px;
-        grid-template-columns: 0.65fr 0.8fr 1.5fr 0.8fr;
-        gap: 3px;
-      }
-
-      .character { font-size: 23px; }
-
-      .character-stroke,
-      .grid-number,
-      .grid-element,
-      .migration-number,
-      .total-number,
-      .total-element,
-      .special-number {
-        font-size: 20px;
-      }
-
-      .grid-name,
-      .total-label { font-size: 10px; }
-
-      .special-label { font-size: 9px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F2F3F1">
+<link rel="manifest" href="./manifest.json">
+<title>九宮姓名學計算機</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --page:#F2F3F1;
+  --white:#FFFFFF;
+  --ink:#252B2F;
+  --graphite:#343A40;
+  --dark:#20252A;
+  --card:#292F35;
+  --red:#A33D3D;
+  --red-light:#D58A83;
+  --muted:#858C91;
+  --line:#E1E4E1;
+  --soft:#F5F6F4;
+  --accent:#EEC412;
+  --jade:#A6CFB8;
+  --pink:#DC308F;
+  --pink-edge:#D0A8C9;
+  --ocean:#457BF1;
+  --destiny:#B58AA8;
+  --migration:#D88968;
+  --shadow:0 8px 28px rgba(30,38,42,.055);
+}
+
+body{
+  margin:0;
+  padding:34px 42px 50px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--page);
+  color:var(--ink);
+}
+
+main{max-width:1320px;margin:0 auto}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 2px 25px;
+  margin-bottom:25px;
+  border-bottom:1px solid #DDE1DE;
+}
+
+.header-title{display:flex;align-items:center;gap:15px}
+
+.brand-mark{
+  width:43px;height:43px;flex:0 0 43px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:12px;background:#343A40;color:white;font-size:21px;
+}
+
+h1{margin:0;font-size:25px;font-weight:700;letter-spacing:1.3px}
+.subtitle{margin-top:6px;color:var(--muted);font-size:12px;letter-spacing:.7px}
+.header-caption{color:#858C91;font-size:11px;letter-spacing:1px}
+
+.layout{
+  display:grid;
+  grid-template-columns:minmax(300px,.78fr) minmax(0,1.62fr);
+  gap:24px;
+  align-items:start;
+}
+
+.section{
+  min-width:0;padding:27px;border:1px solid #E1E4E1;
+  border-radius:17px;background:white;box-shadow:var(--shadow);
+}
+
+.section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:25px;
+}
+
+h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
+
+.section-tag{
+  padding:6px 11px;border-radius:20px;
+  background:#EDF0EF;color:#596168;font-size:11px;white-space:nowrap;
+}
+
+.field-label{
+  display:block;margin-bottom:10px;color:#515A60;font-size:13px;font-weight:650;
+}
+
+.input-wrap{width:100%;max-width:330px;min-width:0}
+
+.name-input{
+  display:block;width:100%;height:48px;padding:0 14px;
+  border:1px solid #DDE1E2;border-radius:9px;outline:none;
+  background:#FAFBFA;color:var(--ink);font-size:17px;
+  transition:border-color .2s,box-shadow .2s;
+}
+
+.name-input:focus{
+  border-color:#707B83;box-shadow:0 0 0 3px rgba(70,80,88,.1);background:white;
+}
+
+.history{
+  width:100%;height:42px;margin-top:8px;padding:7px 0;
+  overflow:hidden;visibility:hidden;
+}
+.history.has-records{visibility:visible}
+
+.history-line{
+  display:flex;align-items:center;width:100%;height:28px;
+  gap:7px;overflow:hidden;white-space:nowrap;
+}
+.history-title{flex:0 0 auto;color:var(--muted);font-size:12px}
+.history-list{display:flex;align-items:center;flex:1;min-width:0;gap:6px;overflow:hidden}
+
+.history-item{
+  flex:0 0 auto;max-width:66px;overflow:hidden;text-overflow:ellipsis;
+  border:1px solid #E5E8E6;background:#FAFBFA;color:#596168;
+  padding:4px 7px;border-radius:6px;font-size:12px;cursor:pointer;
+}
+.history-item:hover{background:#E9ECEA}
+
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+.type-group{min-width:0}
+.type-label{margin-bottom:8px;color:#70797E;font-size:12px;font-weight:600}
+.type-options{display:flex;gap:4px;padding:4px;border-radius:9px;background:#F1F3F1}
+
+.type-button{
+  flex:1;min-width:0;border:0;border-radius:7px;background:transparent;
+  color:#596168;padding:10px 4px;font-size:13px;cursor:pointer;transition:.2s;
+}
+.type-button.active{background:#343A40;color:white;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+
+.buttons{display:flex;gap:10px;margin-top:25px}
+
+.primary{
+  flex:1;height:45px;border:0;border-radius:9px;
+  background:#42494F;color:white;font-size:14px;font-weight:650;cursor:pointer;transition:.2s;
+}
+.primary:hover{background:#292F35}
+
+.secondary{
+  min-width:82px;height:45px;border:0;border-radius:9px;
+  background:#ECEFED;color:#525B60;font-size:13px;cursor:pointer;
+}
+.secondary:hover{background:#E1E5E2}
+
+.message{min-height:20px;margin-top:13px;color:#A66D45;font-size:13px;line-height:1.5}
+.dictionary-status{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}
+.dictionary-status.ready{color:#647E70}
+.dictionary-status.error{color:#A66D45}
+
+/* 結果區 */
+
+.result-section{
+  min-height:420px;padding:27px;border-color:#343A40;
+  background:var(--dark);color:white;
+}
+.result-section h2{color:white}
+.result-section .section-heading{
+  padding-bottom:17px;margin-bottom:19px;border-bottom:1px solid rgba(255,255,255,.12);
+}
+
+.result-placeholder{
+  min-height:310px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  border:1px dashed rgba(255,255,255,.19);border-radius:13px;
+  background:#292F35;padding:28px;
+}
+.result-icon{
+  width:49px;height:49px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:17px;border-radius:14px;background:#41484D;color:#D6DBD8;font-size:23px;
+}
+.result-title{margin-bottom:9px;font-size:15px;font-weight:650}
+.result-description{color:rgba(255,255,255,.62);font-size:13px;line-height:1.8}
+.result-content{display:none}
+.result-content.visible{display:block}
+.result-placeholder.hidden{display:none}
+
+.result-subheading{
+  width:min(100%,430px);margin:22px auto 12px;
+  color:rgba(255,255,255,.7);font-size:11px;letter-spacing:1.4px;
+}
+
+/* 姓名筆畫拆解區 */
+
+.name-strokes{
+  width:min(100%,430px);
+  aspect-ratio:auto;
+  min-height:0;
+  height:auto;
+  margin:0 auto;
+  padding:34px 22px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;
+  background:#292F35;
+  display:grid;
+  grid-template-columns:.75fr .9fr 1.65fr .9fr;
+  align-items:stretch;
+  gap:7px;
+  overflow:hidden;
+}
+
+.result-column{
+  min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:center;
+}
+
+.character-rows,.grid-rows{
+  display:grid;grid-auto-rows:64px;align-content:start;
+}
+
+.character-row{display:flex;align-items:center;justify-content:center;min-width:0}
+.character{color:white;font-size:29px;font-weight:650;line-height:1.3}
+
+.character-stroke{
+  color:var(--accent);font-size:25px;font-weight:650;line-height:1.3;
+  font-variant-numeric:tabular-nums;
+}
+
+.character-stack{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;min-height:64px;
+}
+.adjustment-mark{color:#D58A83;font-size:12px;line-height:1.1;font-weight:650}
+.adjustment-placeholder{height:13px;visibility:hidden}
+
+.total-area,.migration-area{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:3px;margin-top:18px;padding-top:8px;min-height:82px;
+}
+
+.total-label,.grid-name{color:rgba(255,255,255,.72);font-size:12px;line-height:1.4;white-space:nowrap}
+
+.total-number,.migration-number,.grid-number{
+  color:var(--accent);font-size:25px;font-weight:700;line-height:1.3;
+  font-variant-numeric:tabular-nums;
+}
+
+.total-elements{display:grid;justify-content:center;text-align:center}
+.total-element-row{display:grid;justify-content:center;column-gap:1px}
+.total-element,.grid-element{color:#D1D5D3;font-size:25px;font-weight:500;line-height:1.3}
+.total-star{margin-top:2px;color:#D58A83;font-size:16px;line-height:1.4;white-space:nowrap}
+
+.grid-column{display:flex;flex-direction:column;min-width:0;height:100%}
+.grid-row{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;min-width:0;
+}
+.grid-value-line{display:flex;justify-content:center;align-items:center;gap:3px;white-space:nowrap}
+
+.special-rows{display:grid;grid-template-rows:repeat(2,minmax(130px,auto));align-content:start}
+.special-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.special-label{color:rgba(255,255,255,.7);font-size:12px;white-space:nowrap}
+.special-number{color:#D1D5D3;font-size:25px;font-weight:650}
+
+/* ==================================================
+   五宮分析卡片：中心深色光暈＋外圍彩色漸層
+   五宮文字整組置中
+   ================================================== */
+
+.palace-dashboard{
+  width:min(100%,430px);
+  margin:13px auto 0;
+  color:white;
+}
+
+.palace-cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+
+/* 五張卡片統一尺寸與置中排版 */
+
+.palace-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+
+  min-width:0;
+  min-height:154px;
+  padding:14px 16px;
+
+  font-family:inherit;
+  text-align:center;
+  color:white;
+
+  border:1.5px solid transparent;
+  border-radius:13px;
+  background-color:#171B20;
+  background-clip:padding-box;
+
+  box-shadow:0 8px 22px rgba(0,0,0,.2);
+  cursor:pointer;
+  transition:border-color .25s,box-shadow .25s,transform .25s,filter .25s;
+}
+
+.palace-card>*{
+  position:relative;
+  z-index:1;
+}
+
+.palace-card:hover{
+  transform:translateY(-2px);
+}
+
+.palace-card:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+.palace-card.is-selected{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(238,196,18,.35),0 0 22px rgba(238,196,18,.12);
+}
+
+/* 漸層描邊 */
+
+.palace-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  border-radius:inherit;
+  padding:1.5px;
+  background:var(--palace-border);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  opacity:.8;
+  transition:opacity .25s;
+}
+
+.palace-card:hover::after{opacity:1}
+
+/* 命宮：紫玫瑰色 */
+
+.palace-card--destiny{
+  grid-column:1/-1;
+
+  --palace-border:linear-gradient(
+    145deg,#D8C8D9 0%,#B58AA8 45%,#E2D2DF 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(18,10,14,.96) 0%,
+      rgba(38,14,27,.78) 34%,
+      rgba(181,138,168,.10) 68%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(216,200,217,.62) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(181,138,168,.52) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,#D8C8D9 0%,#B58AA8 52%,#D8C8D9 100%
+    );
+
+  box-shadow:
+    inset 0 0 34px rgba(181,138,168,.16),
+    0 10px 25px rgba(0,0,0,.2);
+}
+
+/* 天格：玉綠色 */
+
+.palace-card--heaven{
+  --palace-border:linear-gradient(
+    145deg,#D0E7D9 0%,#75B99A 48%,#C5E0D1 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(10,19,14,.97) 0%,
+      rgba(23,42,31,.78) 34%,
+      rgba(117,185,154,.10) 68%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(197,224,209,.64) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(166,207,184,.56) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,#C5E0D1 0%,#75B99A 52%,#A6CFB8 100%
+    );
+
+  box-shadow:
+    inset 0 0 34px rgba(166,207,184,.15),
+    0 10px 25px rgba(0,0,0,.2);
+}
+
+/* 人格：粉紅＋寧靜薰衣草雙色 */
+
+.palace-card--personality{
+  --palace-border:linear-gradient(
+    160deg,#D0A8C9,#DC308F,#D0A8C9
+  );
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(18,10,14,.97) 0%,
+      rgba(38,14,27,.78) 34%,
+      rgba(220,48,143,.10) 68%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(208,168,201,.62) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(208,168,201,.55) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,#D0A8C9 0%,#DC308F 52%,#D0A8C9 100%
+    );
+
+  box-shadow:
+    inset 0 0 34px rgba(220,48,143,.14),
+    0 10px 25px rgba(0,0,0,.2);
+}
+
+/* 地格：深海藍色 */
+
+.palace-card--earth{
+  --palace-border:linear-gradient(
+    145deg,#B9CCF5 0%,#457BF1 48%,#D0DDF9 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(8,13,24,.97) 0%,
+      rgba(19,34,59,.78) 34%,
+      rgba(69,123,241,.10) 68%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(185,204,245,.64) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(69,123,241,.48) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,#B9CCF5 0%,#315CA9 52%,#457BF1 100%
+    );
+
+  box-shadow:
+    inset 0 0 34px rgba(69,123,241,.16),
+    0 10px 25px rgba(0,0,0,.2);
+}
+
+/* 遷移宮：暖橘色＋藍色外框 */
+
+.palace-card--migration{
+  --palace-border:linear-gradient(
+    145deg,#B9CCF5 0%,#457BF1 48%,#D0DDF9 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(22,12,8,.97) 0%,
+      rgba(48,27,18,.78) 34%,
+      rgba(216,137,104,.10) 68%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(235,198,180,.64) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(216,137,104,.50) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,#EBC6B4 0%,#D88968 52%,#EBC6B4 100%
+    );
+
+  box-shadow:
+    inset 0 0 34px rgba(216,137,104,.16),
+    0 10px 25px rgba(0,0,0,.2);
+}
+
+/* 選取狀態 */
+
+.palace-card--destiny.is-selected,
+.palace-card--heaven.is-selected,
+.palace-card--personality.is-selected,
+.palace-card--earth.is-selected,
+.palace-card--migration.is-selected{
+  filter:brightness(1.06);
+}
+
+/* 宮位名稱：置中 */
+
+.palace-topline{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  gap:8px;
+  text-align:center;
+}
+
+.palace-topline>div{
+  text-align:center;
+}
+
+.palace-title{
+  color:#FFFFFF;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.6px;
+  text-align:center;
+}
+
+.palace-subtitle{
+  display:block;
+  margin-top:4px;
+  color:rgba(255,255,255,.82);
+  font-size:12px;
+  text-align:center;
+}
+
+/* 箭頭獨立定位，不影響文字置中 */
+
+.palace-arrow{
+  position:absolute!important;
+  top:11px;
+  right:13px;
+  color:var(--accent);
+  font-size:18px;
+  font-weight:700;
+  line-height:1;
+  transition:.2s;
+}
+
+.palace-card.is-selected .palace-arrow{
+  transform:rotate(180deg);
+}
+
+/* 數字與五行置中 */
+
+.palace-numberline{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  margin-top:13px;
+  text-align:center;
+}
+
+.palace-number{
+  color:var(--accent);
+  font-size:39px;
+  font-weight:720;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 16px rgba(238,196,18,.18);
+}
+
+.palace-element{
+  color:white;
+  font-size:17px;
+  font-weight:600;
+}
+
+.palace-card-hint{
+  width:100%;
+  margin-top:9px;
+  color:rgba(255,255,255,.68);
+  font-size:11px;
+  text-align:center;
+}
+
+/* 解說區 */
+
+.palace-explanation{
+  margin-top:14px;padding:20px;border:1px solid rgba(255,255,255,.13);
+  border-radius:13px;background:#292F35;color:white;
+}
+.explanation-heading{margin-bottom:13px;font-size:16px;font-weight:700}
+.explanation-switch{
+  display:inline-flex;gap:4px;padding:4px;margin-bottom:15px;
+  border-radius:9px;background:#171B20;
+}
+.explanation-switch button{
+  border:0;border-radius:6px;padding:8px 13px;background:transparent;
+  color:rgba(255,255,255,.72);font-size:12px;cursor:pointer;
+}
+.explanation-switch button.active{background:var(--accent);color:#252B2F;font-weight:700}
+.explanation-placeholder{color:rgba(255,255,255,.7);font-size:13px;line-height:1.8}
+
+.star-meaning-card{
+  margin-top:14px;padding:18px 20px;border:1px solid rgba(255,255,255,.13);
+  border-radius:13px;background:#292F35;
+}
+.star-meaning-heading{color:rgba(255,255,255,.62);font-size:11px;letter-spacing:1px}
+.star-meaning-name{margin-top:8px;color:white;font-size:17px;font-weight:700}
+.star-meaning-placeholder{margin-top:5px;color:rgba(255,255,255,.5);font-size:12px;line-height:1.6}
+
+.source-note{display:none!important}
+.error-panel{
+  display:none;margin-top:16px;padding:15px;border:1px solid #745D50;
+  background:#39302C;border-radius:10px;color:#E5BBA3;font-size:13px;line-height:1.7;
+}
+.error-panel.visible{display:block}
+.error-character{font-weight:650;color:#F0C5AC}
+.error-list{margin:8px 0 0;padding-left:20px}
+
+/* 平板與手機 */
+
+@media(max-width:900px){
+  body{padding:25px 22px 40px}
+  .layout{grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:16px}
+  .section{padding:21px}
+  .result-section{padding:21px}
+}
+
+@media(max-width:760px){
+  body{padding:22px 16px 35px}
+  header{margin-bottom:19px;padding-bottom:18px}
+  h1{font-size:22px}
+  .header-caption{display:none}
+  .layout{grid-template-columns:1fr;gap:15px}
+  .section{padding:21px}
+  .input-wrap{max-width:100%}
+  .result-placeholder{min-height:190px}
+}
+
+@media(max-width:520px){
+  .palace-cards{gap:9px}
+
+  .palace-card{
+    min-height:142px;
+    padding:12px 13px;
+  }
+
+  .palace-title{font-size:14px}
+  .palace-subtitle{font-size:11px}
+  .palace-number{font-size:33px}
+  .palace-element{font-size:15px}
+  .palace-card-hint{font-size:10px;margin-top:8px}
+  .palace-arrow{top:10px;right:11px;font-size:16px}
+}
+
+@media(max-width:430px){
+  .name-strokes{
+    padding:28px 12px;
+    grid-template-columns:.7fr .85fr 1.55fr .8fr;
+    gap:4px;
+  }
+  .character{font-size:26px}
+  .character-stroke,.grid-number,.grid-element,
+  .migration-number,.total-number,.total-element,
+  .special-number{font-size:22px}
+  .grid-name,.total-label{font-size:11px}
+  .special-label{font-size:10px}
+}
+
+@media(max-width:380px){
+  .name-strokes{
+    padding:24px 8px;
+    grid-template-columns:.65fr .8fr 1.5fr .8fr;
+    gap:3px;
+  }
+  .character{font-size:23px}
+  .character-stroke,.grid-number,.grid-element,
+  .migration-number,.total-number,.total-element,
+  .special-number{font-size:20px}
+  .grid-name,.total-label{font-size:10px}
+  .special-label{font-size:9px}
+}
+</style>
 </head>
 
 <body>
-  <main>
-    <header>
-      <div>
-        <h1>九宮姓名學計算機</h1>
-        <div class="subtitle">
-          姓名筆畫・五格計算・五行分析
-        </div>
-      </div>
-      <div class="brand-mark" aria-hidden="true">✳</div>
-    </header>
+<main>
 
-    <div class="layout">
-      <section class="section">
-        <div class="section-heading">
-          <h2>姓名筆畫查詢</h2>
-          <span class="section-tag">快速查詢</span>
-        </div>
-
-        <label class="field-label" for="nameInput">姓名</label>
-
-        <div class="input-wrap">
-          <input
-            type="text"
-            id="nameInput"
-            class="name-input"
-            autocomplete="off"
-            aria-label="輸入姓名"
-          >
-
-          <div id="history" class="history">
-            <div class="history-line">
-              <span class="history-title">最近查詢</span>
-              <div id="historyList" class="history-list"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="type-row">
-          <div class="type-group">
-            <div class="type-label">姓氏類型</div>
-            <div class="type-options">
-              <button
-                type="button"
-                class="type-button active"
-                data-group="surname"
-                data-value="single"
-                aria-pressed="true"
-              >單姓</button>
-
-              <button
-                type="button"
-                class="type-button"
-                data-group="surname"
-                data-value="compound"
-                aria-pressed="false"
-              >複姓</button>
-            </div>
-          </div>
-
-          <div class="type-group">
-            <div class="type-label">名字類型</div>
-            <div class="type-options">
-              <button
-                type="button"
-                class="type-button"
-                data-group="given"
-                data-value="single"
-                aria-pressed="false"
-              >單名</button>
-
-              <button
-                type="button"
-                class="type-button active"
-                data-group="given"
-                data-value="double"
-                aria-pressed="true"
-              >雙名／多名</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="buttons">
-          <button class="primary" type="button" onclick="submitName()">
-            查詢
-          </button>
-
-          <button class="secondary" type="button" onclick="clearName()">
-            清除
-          </button>
-        </div>
-
-        <div id="message" class="message" role="status"></div>
-
-        <div id="dictionaryStatus" class="dictionary-status">
-          正在載入康熙姓名字庫……
-        </div>
-      </section>
-
-      <section class="section result-section">
-        <div class="section-heading">
-          <h2>姓名計算結果</h2>
-        </div>
-
-        <div id="resultPlaceholder" class="result-placeholder">
-          <div class="result-icon">✳</div>
-          <div class="result-title">等待姓名查詢</div>
-          <div class="result-description">
-            輸入姓名並按下查詢，<br>
-            即可在這裡查看姓名筆畫與計算結果。
-          </div>
-        </div>
-
-        <div id="resultContent" class="result-content">
-          <div class="result-subheading">姓名筆畫拆解</div>
-          <div id="nameStrokes" class="name-strokes"></div>
-
-          <section class="palace-dashboard" aria-label="五宮分析">
-            <div id="palaceCards" class="palace-cards"></div>
-            <div id="palaceExplanation" class="palace-explanation" hidden></div>
-            <section class="star-meaning-card">
-              <div class="star-meaning-heading">命宮星曜意義</div>
-              <div id="starMeaningName" class="star-meaning-name">星曜意義預留區</div>
-              <div class="star-meaning-placeholder">星曜解說內容待整理，確認資料後再加入。</div>
-            </section>
-          </section>
-
-          <div id="sourceNote" class="source-note"></div>
-        </div>
-
-        <div id="errorPanel" class="error-panel"></div>
-      </section>
+<header>
+  <div class="header-title">
+    <div class="brand-mark" aria-hidden="true">✳</div>
+    <div>
+      <h1>九宮姓名學計算機</h1>
+      <div class="subtitle">姓名筆畫・五格計算・五行分析</div>
     </div>
-  </main>
+  </div>
+  <div class="header-caption">JIUGONG NAME ANALYSIS</div>
+</header>
 
-  <script>
-    const nameInput = document.getElementById("nameInput");
-    const historyPanel = document.getElementById("history");
-    const historyList = document.getElementById("historyList");
-    const message = document.getElementById("message");
+<div class="layout">
 
-    const dictionaryStatus =
-      document.getElementById("dictionaryStatus");
+<section class="section">
+  <div class="section-heading">
+    <h2>姓名筆畫查詢</h2>
+    <span class="section-tag">快速查詢</span>
+  </div>
 
-    const resultPlaceholder =
-      document.getElementById("resultPlaceholder");
+  <label class="field-label" for="nameInput">姓名</label>
 
-    const resultContent =
-      document.getElementById("resultContent");
+  <div class="input-wrap">
+    <input type="text" id="nameInput" class="name-input" autocomplete="off" aria-label="輸入姓名">
+    <div id="history" class="history">
+      <div class="history-line">
+        <span class="history-title">最近查詢</span>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
 
-    const errorPanel =
-      document.getElementById("errorPanel");
+  <div class="type-row">
+    <div class="type-group">
+      <div class="type-label">姓氏類型</div>
+      <div class="type-options">
+        <button type="button" class="type-button active" data-group="surname" data-value="single" aria-pressed="true">單姓</button>
+        <button type="button" class="type-button" data-group="surname" data-value="compound" aria-pressed="false">複姓</button>
+      </div>
+    </div>
 
-    let surnameType = "single";
-    let givenType = "double";
-    let dictionary = null;
-    let selectedPalaceId = null;
-    let explanationMode = "simple";
-    let currentPalaceData = [];
+    <div class="type-group">
+      <div class="type-label">名字類型</div>
+      <div class="type-options">
+        <button type="button" class="type-button" data-group="given" data-value="single" aria-pressed="false">單名</button>
+        <button type="button" class="type-button active" data-group="given" data-value="double" aria-pressed="true">雙名／多名</button>
+      </div>
+    </div>
+  </div>
 
-    const palaceLabels = {
-      destiny: { title: "命宮", subtitle: "命宮" },
-      heaven: { title: "天格", subtitle: "父母宮" },
-      personality: { title: "人格", subtitle: "疾惡宮" },
-      earth: { title: "地格", subtitle: "奴僕宮" },
-      migration: { title: "遷移宮", subtitle: "遷移宮" }
-    };
+  <div class="buttons">
+    <button class="primary" type="button" onclick="submitName()">查詢</button>
+    <button class="secondary" type="button" onclick="clearName()">清除</button>
+  </div>
 
-    const HISTORY_KEY = "jiugong_name_history";
-    const MAX_HISTORY = 8;
+  <div id="message" class="message" role="status"></div>
+  <div id="dictionaryStatus" class="dictionary-status">正在載入康熙姓名字庫……</div>
+</section>
 
-    const compoundSurnames = [
-      "歐陽", "司馬", "諸葛", "上官", "夏侯",
-      "皇甫", "尉遲", "公孫", "慕容", "司徒",
-      "司空", "長孫", "宇文", "令狐", "東方",
-      "南宮", "西門", "獨孤", "端木", "百里",
-      "聞人", "赫連", "澹臺", "濮陽", "申屠",
-      "仲孫", "軒轅", "鍾離", "公羊", "公良",
-      "太叔", "子車", "穀梁", "巫馬", "樂正",
-      "壤駟", "公冶", "夾谷", "段干", "顓孫",
-      "仲長", "鮮于", "呼延", "羊舌", "微生",
-      "梁丘", "左丘", "東郭", "南門", "第五"
-    ];
+<section class="section result-section">
+  <div class="section-heading">
+    <h2>姓名計算結果</h2>
+  </div>
 
-    // 命宮總數對應星名：僅有明確列出的數字才顯示
-    const destinyStarMap = {
-      10: "財星",
-      11: "唯我星",
-      12: "承接星",
-      13: "追擊星",
-      14: "天機星",
-      15: "祿存星",
-      16: "天馬星",
-      17: "開發星",
-      18: "實力星",
-      19: "奇發星",
-      20: "文曲星",
-      21: "爭權星",
-      22: "文昌星",
-      23: "追隨星",
-      24: "福德星",
-      25: "穩定星",
-      26: "驛馬星",
-      27: "孤星",
-      28: "官貴星",
-      29: "亂世星",
-      30: "經營星",
-      31: "奉獻星",
-      32: "攀附星",
-      33: "背景星",
-      34: "承襲星",
-      35: "忙碌星",
-      36: "寵信星",
-      37: "人際星",
-      38: "賞識星",
-      39: "短發星",
-      40: "時代星",
-      41: "天權星",
-      42: "天相星",
-      43: "獵戶星",
-      44: "先芒星",
-      45: "變動星",
-      46: "四海星",
-      47: "官祿星",
-      48: "天貴星",
-      49: "無主星",
-      50: "天府星",
-      51: "晚發星",
-      52: "困行星",
-      53: "祿馬星"
-    };
+  <div id="resultPlaceholder" class="result-placeholder">
+    <div class="result-icon">✳</div>
+    <div class="result-title">等待姓名查詢</div>
+    <div class="result-description">輸入姓名並按下查詢，<br>即可在這裡查看姓名筆畫與計算結果。</div>
+  </div>
 
-    const elementMap = {
-      1: "木", 2: "木",
-      3: "火", 4: "火",
-      5: "土", 6: "土",
-      7: "金", 8: "金",
-      9: "水", 0: "水"
-    };
+  <div id="resultContent" class="result-content">
+    <div class="result-subheading">姓名筆畫拆解</div>
+    <div id="nameStrokes" class="name-strokes"></div>
 
-    // 載入字庫
-    async function loadDictionary() {
-      try {
-        const response = await fetch("./data/kangxi-strokes.json");
+    <section class="palace-dashboard" aria-label="五宮分析">
+      <div id="palaceCards" class="palace-cards"></div>
+      <div id="palaceExplanation" class="palace-explanation" hidden></div>
 
-        if (!response.ok) {
-          throw new Error("字庫檔案讀取失敗，HTTP " + response.status);
-        }
+      <section class="star-meaning-card">
+        <div class="star-meaning-heading">命宮星曜意義</div>
+        <div id="starMeaningName" class="star-meaning-name">星曜意義預留區</div>
+        <div class="star-meaning-placeholder">星曜解說內容待整理，確認資料後再加入。</div>
+      </section>
+    </section>
 
-        const data = await response.json();
+    <div id="sourceNote" class="source-note"></div>
+  </div>
 
-        if (!data || typeof data.records !== "object" || data.records === null) {
-          throw new Error("字庫格式不正確，找不到 records 資料。");
-        }
+  <div id="errorPanel" class="error-panel"></div>
+</section>
 
-        dictionary = data;
-        dictionaryStatus.textContent = "康熙姓名字庫載入完成";
-        dictionaryStatus.classList.add("ready");
-        dictionaryStatus.classList.remove("error");
+</div>
+</main>
 
-      } catch (error) {
-        dictionary = null;
-        dictionaryStatus.textContent = "康熙字庫載入失敗：" + error.message;
-        dictionaryStatus.classList.add("error");
-        dictionaryStatus.classList.remove("ready");
-        console.error("字庫載入錯誤：", error);
-      }
+<script>
+const nameInput=document.getElementById("nameInput");
+const historyPanel=document.getElementById("history");
+const historyList=document.getElementById("historyList");
+const message=document.getElementById("message");
+const dictionaryStatus=document.getElementById("dictionaryStatus");
+const resultPlaceholder=document.getElementById("resultPlaceholder");
+const resultContent=document.getElementById("resultContent");
+const errorPanel=document.getElementById("errorPanel");
+
+let surnameType="single";
+let givenType="double";
+let dictionary=null;
+let selectedPalaceId=null;
+let explanationMode="simple";
+
+const HISTORY_KEY="jiugong_name_history";
+const MAX_HISTORY=8;
+
+const compoundSurnames=[
+"歐陽","司馬","諸葛","上官","夏侯","皇甫","尉遲",
+"公孫","慕容","司徒","司空","長孫","宇文","令狐",
+"東方","南宮","西門","獨孤","端木","百里","聞人",
+"赫連","澹臺","濮陽","申屠","仲孫","軒轅","鍾離",
+"公羊","公良","太叔","子車","穀梁","巫馬","樂正",
+"壤駟","公冶","夾谷","段干","顓孫","仲長","鮮于",
+"呼延","羊舌","微生","梁丘","左丘","東郭","南門","第五"
+];
+
+const destinyStarMap={
+10:"財星",11:"唯我星",12:"承接星",13:"追擊星",
+14:"天機星",15:"祿存星",16:"天馬星",17:"開發星",
+18:"實力星",19:"奇發星",20:"文曲星",21:"爭權星",
+22:"文昌星",23:"追隨星",24:"福德星",25:"穩定星",
+26:"驛馬星",27:"孤星",28:"官貴星",29:"亂世星",
+30:"經營星",31:"奉獻星",32:"攀附星",33:"背景星",
+34:"承襲星",35:"忙碌星",36:"寵信星",37:"人際星",
+38:"賞識星",39:"短發星",40:"時代星",41:"天權星",
+42:"天相星",43:"獵戶星",44:"先芒星",45:"變動星",
+46:"四海星",47:"官祿星",48:"天貴星",49:"無主星",
+50:"天府星",51:"晚發星",52:"困行星",53:"祿馬星"
+};
+
+const elementMap={
+1:"木",2:"木",3:"火",4:"火",5:"土",
+6:"土",7:"金",8:"金",9:"水",0:"水"
+};
+
+const palaceLabels={
+destiny:{title:"命宮",subtitle:"命宮"},
+heaven:{title:"天格",subtitle:"父母宮"},
+personality:{title:"人格",subtitle:"疾惡宮"},
+earth:{title:"地格",subtitle:"奴僕宮"},
+migration:{title:"遷移宮",subtitle:"遷移宮"}
+};
+
+async function loadDictionary(){
+  try{
+    const response=await fetch("./data/kangxi-strokes.json");
+    if(!response.ok)throw new Error("字庫檔案讀取失敗，HTTP "+response.status);
+    const data=await response.json();
+
+    if(!data||typeof data.records!=="object"||data.records===null){
+      throw new Error("字庫格式不正確，找不到 records 資料。");
     }
 
-    // 姓名類型選擇
-    function updateTypeButtons() {
-      document.querySelectorAll(".type-button").forEach(button => {
-        const selected =
-          (button.dataset.group === "surname" &&
-            button.dataset.value === surnameType) ||
-          (button.dataset.group === "given" &&
-            button.dataset.value === givenType);
+    dictionary=data;
+    dictionaryStatus.textContent="康熙姓名字庫載入完成";
+    dictionaryStatus.classList.add("ready");
+    dictionaryStatus.classList.remove("error");
+  }catch(error){
+    dictionary=null;
+    dictionaryStatus.textContent="康熙字庫載入失敗："+error.message;
+    dictionaryStatus.classList.add("error");
+    dictionaryStatus.classList.remove("ready");
+    console.error("字庫載入錯誤：",error);
+  }
+}
 
-        button.classList.toggle("active", selected);
-        button.setAttribute("aria-pressed", String(selected));
-      });
-    }
+function updateTypeButtons(){
+  document.querySelectorAll(".type-button").forEach(button=>{
+    const selected=
+      (button.dataset.group==="surname"&&button.dataset.value===surnameType)||
+      (button.dataset.group==="given"&&button.dataset.value===givenType);
+    button.classList.toggle("active",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+}
 
-    document.querySelectorAll(".type-button").forEach(button => {
-      button.addEventListener("click", () => {
-        const group = button.dataset.group;
-        const value = button.dataset.value;
+document.querySelectorAll(".type-button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(button.dataset.group==="surname")surnameType=button.dataset.value;
+    else givenType=button.dataset.value;
+    updateTypeButtons();
+    message.textContent="";
+  });
+});
 
-        if (group === "surname") {
-          surnameType = value;
-        } else {
-          givenType = value;
-        }
+function detectNameType(name){
+  if(!/^\p{Script=Han}{2,4}$/u.test(name))return;
+  const compound=compoundSurnames.some(s=>name.startsWith(s));
+  surnameType=compound?"compound":"single";
+  const surnameLength=compound?2:1;
+  const givenLength=[...name].length-surnameLength;
+  givenType=givenLength===1?"single":"double";
+  updateTypeButtons();
+}
 
-        updateTypeButtons();
-        message.textContent = "";
-      });
+nameInput.addEventListener("input",()=>{
+  detectNameType(nameInput.value.trim());
+  message.textContent="";
+});
+
+function getHistory(){
+  try{
+    const records=JSON.parse(localStorage.getItem(HISTORY_KEY));
+    return Array.isArray(records)?records:[];
+  }catch{return []}
+}
+
+function saveHistory(name){
+  let records=getHistory();
+  records=records.filter(item=>item.name!==name);
+  records.unshift({name,surnameType,givenType});
+  records=records.slice(0,MAX_HISTORY);
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(records))}catch{}
+}
+
+function renderHistory(){
+  const records=getHistory();
+  historyList.innerHTML="";
+  if(records.length===0){
+    historyPanel.classList.remove("has-records");
+    return;
+  }
+
+  records.forEach(record=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="history-item";
+    button.textContent=record.name;
+    button.title=record.name;
+    button.addEventListener("click",()=>{
+      nameInput.value=record.name;
+      surnameType=record.surnameType||"single";
+      givenType=record.givenType||"double";
+      updateTypeButtons();
+      message.textContent="";
+      nameInput.focus();
+    });
+    historyList.appendChild(button);
+  });
+  historyPanel.classList.add("has-records");
+}
+
+function getCharacterRecord(character){
+  if(!dictionary||!dictionary.records)return null;
+  return dictionary.records[character]||null;
+}
+
+function getCharacterStrokes(character){
+  const record=getCharacterRecord(character);
+  if(!record)return {character,success:false,reason:"missing",record:null};
+  if(record.canCalculate!==true||!Number.isInteger(record.appliedStrokes)){
+    return {character,success:false,reason:record.status||"pending",record};
+  }
+  return {character,success:true,strokes:record.appliedStrokes,record};
+}
+
+function calculateGrids(strokes){
+  const surnameLength=surnameType==="compound"?2:1;
+  const surnameStrokes=strokes.slice(0,surnameLength);
+  const givenStrokes=strokes.slice(surnameLength);
+  const total=strokes.reduce((sum,value)=>sum+value,0);
+
+  const heaven=surnameLength===1
+    ?surnameStrokes[0]+1
+    :surnameStrokes[0]+surnameStrokes[1];
+
+  const surnameTotal=surnameStrokes.reduce((sum,value)=>sum+value,0);
+  const personality=surnameTotal+givenStrokes[0];
+
+  const earth=givenStrokes.length===1
+    ?givenStrokes[0]+1
+    :givenStrokes.reduce((sum,value)=>sum+value,0);
+
+  return {heaven,personality,earth,total};
+}
+
+function calculateMigration(givenStrokes){
+  if(givenStrokes.length===1)return 1;
+  return givenStrokes[givenStrokes.length-1]+1;
+}
+
+function getElement(number){return elementMap[Math.abs(number)%10]}
+function twoDigits(number){return String(number).padStart(2,"0")}
+
+function createColumn(className){
+  const column=document.createElement("div");
+  column.className="result-column "+className;
+  return column;
+}
+
+function createCharacterRow(value,className){
+  const row=document.createElement("div");
+  row.className="character-row";
+  const content=document.createElement("div");
+  content.className=className;
+  content.textContent=value;
+  row.appendChild(content);
+  return row;
+}
+
+function createNameCharacterRow(character,position,showSurnameOne,showGivenOne){
+  const row=document.createElement("div");
+  row.className="character-row";
+  const stack=document.createElement("div");
+  stack.className="character-stack";
+
+  const top=document.createElement("div");
+  top.className=position==="surname"&&showSurnameOne?"adjustment-mark":"adjustment-placeholder";
+  if(position==="surname"&&showSurnameOne)top.textContent="01";
+  stack.appendChild(top);
+
+  const characterNode=document.createElement("div");
+  characterNode.className="character";
+  characterNode.textContent=character;
+  stack.appendChild(characterNode);
+
+  const bottom=document.createElement("div");
+  bottom.className=position==="given"&&showGivenOne?"adjustment-mark":"adjustment-placeholder";
+  if(position==="given"&&showGivenOne)bottom.textContent="01";
+  stack.appendChild(bottom);
+
+  row.appendChild(stack);
+  return row;
+}
+
+function createGridRow(label,value,element){
+  const row=document.createElement("div");
+  row.className="grid-row";
+
+  const name=document.createElement("div");
+  name.className="grid-name";
+  name.textContent=label;
+
+  const valueLine=document.createElement("div");
+  valueLine.className="grid-value-line";
+
+  const number=document.createElement("span");
+  number.className="grid-number";
+  number.textContent=twoDigits(value);
+
+  const elementText=document.createElement("span");
+  elementText.className="grid-element";
+  elementText.textContent=element;
+
+  valueLine.append(number,elementText);
+  row.append(name,valueLine);
+  return row;
+}
+
+function createTotalArea(total){
+  const area=document.createElement("div");
+  area.className="total-area";
+
+  const starName=destinyStarMap[Number(total)];
+  if(starName){
+    const star=document.createElement("div");
+    star.className="total-star";
+    star.textContent=starName;
+    area.appendChild(star);
+  }
+
+  const number=document.createElement("div");
+  number.className="total-number";
+  number.textContent=twoDigits(total);
+
+  const label=document.createElement("div");
+  label.className="total-label";
+  label.textContent="命宮";
+
+  const digits=String(Math.abs(total)).padStart(2,"0").split("");
+  const elements=document.createElement("div");
+  elements.className="total-elements";
+
+  const elementRow=document.createElement("div");
+  elementRow.className="total-element-row";
+  elementRow.style.gridTemplateColumns=`repeat(${digits.length},22px)`;
+
+  digits.forEach(digit=>{
+    const node=document.createElement("div");
+    node.className="total-element";
+    node.textContent=elementMap[Number(digit)];
+    elementRow.appendChild(node);
+  });
+
+  elements.appendChild(elementRow);
+  area.append(number,label,elements);
+  return area;
+}
+
+function createMigrationArea(value){
+  const area=document.createElement("div");
+  area.className="migration-area";
+
+  const number=document.createElement("div");
+  number.className="migration-number";
+  number.textContent=twoDigits(value);
+
+  const label=document.createElement("div");
+  label.className="grid-name";
+  label.textContent="遷移宮";
+
+  area.append(number,label);
+  return area;
+}
+
+function createSpecialRow(label,value){
+  const row=document.createElement("div");
+  row.className="special-row";
+
+  const name=document.createElement("div");
+  name.className="special-label";
+  name.textContent=label;
+
+  const number=document.createElement("div");
+  number.className="special-number";
+  number.textContent=value;
+
+  row.append(name,number);
+  return row;
+}
+
+function showCharacterStrokes(name,strokes,grids){
+  const container=document.getElementById("nameStrokes");
+  container.innerHTML="";
+
+  const nameCharacters=[...name];
+  const surnameLength=surnameType==="compound"?2:1;
+  const givenLength=nameCharacters.length-surnameLength;
+  const givenStrokes=strokes.slice(surnameLength);
+
+  const strokeColumn=createColumn("stroke-column");
+  const strokeRows=document.createElement("div");
+  strokeRows.className="character-rows";
+  strokes.forEach(value=>strokeRows.appendChild(createCharacterRow(value,"character-stroke")));
+  strokeColumn.appendChild(strokeRows);
+  strokeColumn.appendChild(createMigrationArea(calculateMigration(givenStrokes)));
+
+  const nameColumn=createColumn("name-column");
+  const nameRows=document.createElement("div");
+  nameRows.className="character-rows";
+
+  nameCharacters.forEach((character,index)=>{
+    const position=index<surnameLength?"surname":"given";
+    nameRows.appendChild(createNameCharacterRow(
+      character,position,
+      surnameLength===1&&index===0,
+      givenLength===1&&index===nameCharacters.length-1
+    ));
+  });
+
+  nameColumn.appendChild(nameRows);
+  nameColumn.appendChild(createTotalArea(grids.total));
+
+  const gridColumn=createColumn("grid-column");
+  const gridRows=document.createElement("div");
+  gridRows.className="grid-rows";
+  gridRows.appendChild(createGridRow("天格",grids.heaven,getElement(grids.heaven)));
+  gridRows.appendChild(createGridRow("人格",grids.personality,getElement(grids.personality)));
+  gridRows.appendChild(createGridRow("地格",grids.earth,getElement(grids.earth)));
+  gridColumn.appendChild(gridRows);
+
+  const specialColumn=createColumn("special-column");
+  const specialRows=document.createElement("div");
+  specialRows.className="special-rows";
+  specialRows.appendChild(createSpecialRow("動力","待確認"));
+  specialRows.appendChild(createSpecialRow("創意","待確認"));
+  specialColumn.appendChild(specialRows);
+
+  container.append(strokeColumn,nameColumn,gridColumn,specialColumn);
+}
+
+function showSourceNote(){
+  document.getElementById("sourceNote").textContent="";
+}
+
+function renderPalaceCards(grids,migration){
+  const cards=document.getElementById("palaceCards");
+  const explanation=document.getElementById("palaceExplanation");
+  const starNameNode=document.getElementById("starMeaningName");
+
+  const currentPalaceData=[
+    {id:"destiny",value:grids.total,element:getElement(grids.total),className:"destiny"},
+    {id:"heaven",value:grids.heaven,element:getElement(grids.heaven),className:"heaven"},
+    {id:"personality",value:grids.personality,element:getElement(grids.personality),className:"personality"},
+    {id:"earth",value:grids.earth,element:getElement(grids.earth),className:"earth"},
+    {id:"migration",value:migration,element:getElement(migration),className:"migration"}
+  ];
+
+  cards.innerHTML="";
+
+  currentPalaceData.forEach(item=>{
+    const label=palaceLabels[item.id];
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="palace-card palace-card--"+item.className;
+    button.setAttribute("aria-expanded",String(selectedPalaceId===item.id));
+    button.setAttribute("aria-controls","palaceExplanation");
+
+    const top=document.createElement("div");
+    top.className="palace-topline";
+
+    const titleWrap=document.createElement("div");
+    const title=document.createElement("div");
+    title.className="palace-title";
+    title.textContent=label.title;
+
+    const subtitle=document.createElement("span");
+    subtitle.className="palace-subtitle";
+    subtitle.textContent=label.subtitle;
+    titleWrap.append(title,subtitle);
+
+    const arrow=document.createElement("span");
+    arrow.className="palace-arrow";
+    arrow.textContent=selectedPalaceId===item.id?"⌃":"⌄";
+    top.append(titleWrap,arrow);
+
+    const numberLine=document.createElement("div");
+    numberLine.className="palace-numberline";
+
+    const number=document.createElement("span");
+    number.className="palace-number";
+    number.textContent=twoDigits(item.value);
+
+    const element=document.createElement("span");
+    element.className="palace-element";
+    element.textContent=item.element;
+    numberLine.append(number,element);
+
+    const hint=document.createElement("div");
+    hint.className="palace-card-hint";
+    hint.textContent=selectedPalaceId===item.id?"目前展開中":"點擊查看宮位解說";
+
+    button.append(top,numberLine,hint);
+
+    button.addEventListener("click",()=>{
+      selectedPalaceId=selectedPalaceId===item.id?null:item.id;
+      renderPalaceCards(grids,migration);
     });
 
-    function detectNameType(name) {
-      if (!/^\p{Script=Han}{2,4}$/u.test(name)) return;
+    if(selectedPalaceId===item.id)button.classList.add("is-selected");
+    cards.appendChild(button);
+  });
 
-      const compound = compoundSurnames.some(
-        surname => name.startsWith(surname)
-      );
+  if(selectedPalaceId){
+    const label=palaceLabels[selectedPalaceId];
+    explanation.hidden=false;
+    explanation.innerHTML="";
 
-      surnameType = compound ? "compound" : "single";
+    const heading=document.createElement("div");
+    heading.className="explanation-heading";
+    heading.textContent=label.title+"｜"+label.subtitle+" 解說";
 
-      const surnameLength = compound ? 2 : 1;
-      const givenLength = [...name].length - surnameLength;
+    const switcher=document.createElement("div");
+    switcher.className="explanation-switch";
 
-      givenType = givenLength === 1 ? "single" : "double";
-      updateTypeButtons();
-    }
-
-    nameInput.addEventListener("input", () => {
-      detectNameType(nameInput.value.trim());
-      message.textContent = "";
-    });    // 歷史查詢
-    function getHistory() {
-      try {
-        const records = JSON.parse(localStorage.getItem(HISTORY_KEY));
-        return Array.isArray(records) ? records : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveHistory(name) {
-      let records = getHistory();
-      records = records.filter(item => item.name !== name);
-
-      records.unshift({
-        name,
-        surnameType,
-        givenType
+    ["simple","advanced"].forEach(mode=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=mode==="simple"?"簡易版":"進階版";
+      button.className=explanationMode===mode?"active":"";
+      button.addEventListener("click",()=>{
+        explanationMode=mode;
+        renderPalaceCards(grids,migration);
       });
+      switcher.appendChild(button);
+    });
 
-      records = records.slice(0, MAX_HISTORY);
+    const content=document.createElement("div");
+    content.className="explanation-placeholder";
+    content.textContent=explanationMode==="simple"
+      ?"簡易版解說區已預留。待五行人格配對及解說資料確認後，將在此呈現性格重點、三項特質標籤與互動建議。"
+      :"進階版解說區已預留。待資料確認後，將在此呈現職場情境與建議、人際互動與衝突處理，以及盲點與充電方式。";
 
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
-      } catch {
-        // 本機儲存失敗不影響目前查詢
-      }
+    explanation.append(heading,switcher,content);
+  }else{
+    explanation.hidden=true;
+    explanation.innerHTML="";
+  }
+
+  const starName=destinyStarMap[Number(grids.total)];
+  starNameNode.textContent=starName||"星曜意義預留區";
+}
+
+function displayResult(name,strokes,records){
+  const grids=calculateGrids(strokes);
+  const migration=calculateMigration(strokes.slice(surnameType==="compound"?2:1));
+
+  showCharacterStrokes(name,strokes,grids);
+  renderPalaceCards(grids,migration);
+  showSourceNote();
+
+  resultPlaceholder.classList.add("hidden");
+  resultContent.classList.add("visible");
+  errorPanel.classList.remove("visible");
+}
+
+function showDictionaryErrors(results){
+  const failed=results.filter(item=>!item.success);
+  errorPanel.innerHTML="";
+
+  const title=document.createElement("div");
+  title.textContent="以下字形目前無法確認康熙筆畫，因此暫停本次五格計算：";
+  errorPanel.appendChild(title);
+
+  const list=document.createElement("ul");
+  list.className="error-list";
+
+  failed.forEach(item=>{
+    const li=document.createElement("li");
+    const character=document.createElement("span");
+    character.className="error-character";
+    character.textContent=item.character+"：";
+
+    const description=document.createElement("span");
+    if(item.reason==="missing"){
+      description.textContent="字庫中沒有這個字形的資料。";
+    }else if(item.reason==="conflict"){
+      description.textContent="來源筆畫與康熙原文不一致，待確認。";
+    }else if(item.reason==="pending"){
+      description.textContent="目前沒有可確認的獨立康熙字形資料，待確認。";
+    }else{
+      description.textContent="目前資料尚未確認，暫停計算。";
     }
 
-    function renderHistory() {
-      const records = getHistory();
-      historyList.innerHTML = "";
-
-      if (records.length === 0) {
-        historyPanel.classList.remove("has-records");
-        return;
-      }
-
-      records.forEach(record => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "history-item";
-        button.textContent = record.name;
-        button.title = record.name;
-
-        button.addEventListener("click", () => {
-          nameInput.value = record.name;
-          surnameType = record.surnameType || "single";
-          givenType = record.givenType || "double";
-          updateTypeButtons();
-          message.textContent = "";
-          nameInput.focus();
-        });
-
-        historyList.appendChild(button);
-      });
-
-      historyPanel.classList.add("has-records");
-    }
-
-    // 字庫資料
-    function getCharacterRecord(character) {
-      if (!dictionary || !dictionary.records) return null;
-      return dictionary.records[character] || null;
-    }
-
-    function getCharacterStrokes(character) {
-      const record = getCharacterRecord(character);
-
-      if (!record) {
-        return {
-          character,
-          success: false,
-          reason: "missing",
-          record: null
-        };
-      }
-
-      if (
-        record.canCalculate !== true ||
-        !Number.isInteger(record.appliedStrokes)
-      ) {
-        return {
-          character,
-          success: false,
-          reason: record.status || "pending",
-          record
-        };
-      }
-
-      return {
-        character,
-        success: true,
-        strokes: record.appliedStrokes,
-        record
-      };
-    }
-
-    // 宮位計算
-    function calculateGrids(strokes) {
-      const surnameLength = surnameType === "compound" ? 2 : 1;
-      const surnameStrokes = strokes.slice(0, surnameLength);
-      const givenStrokes = strokes.slice(surnameLength);
-
-      const total = strokes.reduce((sum, value) => sum + value, 0);
-
-      const heaven =
-        surnameLength === 1
-          ? surnameStrokes[0] + 1
-          : surnameStrokes[0] + surnameStrokes[1];
-
-      // 人格計算：
-      // 單姓：姓氏筆畫 + 名字第一字筆畫
-      // 複姓／雙姓：姓氏兩字筆畫總合 + 名字第一字筆畫
-      const surnameTotal = surnameStrokes.reduce(
-        (sum, value) => sum + value,
-        0
-      );
-
-      const personality = surnameTotal + givenStrokes[0];
-
-      const earth =
-        givenStrokes.length === 1
-          ? givenStrokes[0] + 1
-          : givenStrokes.reduce((sum, value) => sum + value, 0);
-
-      return { heaven, personality, earth, total };
-    }
-
-    // 遷移宮計算
-    function calculateMigration(givenStrokes) {
-      if (givenStrokes.length === 1) {
-        return 1;
-      }
-
-      return givenStrokes[givenStrokes.length - 1] + 1;
-    }
-
-    // 五行與元素
-    function getElement(number) {
-      return elementMap[Math.abs(number) % 10];
-    }
-
-    function digitSum(number) {
-      return String(Math.abs(number))
-        .split("")
-        .reduce((sum, digit) => sum + Number(digit), 0);
-    }
-
-    function reduceToOneDigit(number) {
-      let value = Math.abs(number);
-
-      while (value >= 10) {
-        value = digitSum(value);
-      }
-
-      return value;
-    }
-
-    function twoDigits(number) {
-      return String(number).padStart(2, "0");
-    }
-
-    // 動力與創意算法尚待老師確認；確認前不套用推測公式。
-
-    // 建立畫面元素
-    function createColumn(className) {
-      const column = document.createElement("div");
-      column.className = "result-column " + className;
-      return column;
-    }
-
-    function createCharacterRow(value, className) {
-      const row = document.createElement("div");
-      row.className = "character-row";
-
-      const content = document.createElement("div");
-      content.className = className;
-      content.textContent = value;
-
-      row.appendChild(content);
-      return row;
-    }
-
-    function createNameCharacterRow(character, position, showSurnameOne, showGivenOne) {
-      const row = document.createElement("div");
-      row.className = "character-row";
-
-      const stack = document.createElement("div");
-      stack.className = "character-stack";
-
-      if (position === "surname" && showSurnameOne) {
-        const mark = document.createElement("div");
-        mark.className = "adjustment-mark";
-        mark.textContent = "01";
-        stack.appendChild(mark);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "adjustment-placeholder";
-        stack.appendChild(placeholder);
-      }
-
-      const characterNode = document.createElement("div");
-      characterNode.className = "character";
-      characterNode.textContent = character;
-      stack.appendChild(characterNode);
-
-      if (position === "given" && showGivenOne) {
-        const mark = document.createElement("div");
-        mark.className = "adjustment-mark";
-        mark.textContent = "01";
-        stack.appendChild(mark);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "adjustment-placeholder";
-        stack.appendChild(placeholder);
-      }
-
-      row.appendChild(stack);
-      return row;
-    }
-
-    function createGridRow(label, value, element) {
-      const row = document.createElement("div");
-      row.className = "grid-row";
-
-      const name = document.createElement("div");
-      name.className = "grid-name";
-      name.textContent = label;
-
-      const valueLine = document.createElement("div");
-      valueLine.className = "grid-value-line";
-
-      const number = document.createElement("span");
-      number.className = "grid-number";
-      number.textContent = twoDigits(value);
-
-      const elementText = document.createElement("span");
-      elementText.className = "grid-element";
-      elementText.textContent = element;
-
-      valueLine.appendChild(number);
-      valueLine.appendChild(elementText);
-
-      row.appendChild(name);
-      row.appendChild(valueLine);
-
-      return row;
-    }
-
-    // 命宮：加總數字只顯示一次，五行依數字個位分別呈現
-
-    function createTotalArea(total) {
-      const area = document.createElement("div");
-      area.className = "total-area";
-
-      const label = document.createElement("div");
-      label.className = "total-label";
-      label.textContent = "命宮";
-
-      const number = document.createElement("div");
-      number.className = "total-number";
-      number.textContent = twoDigits(total);
-
-      const digits = String(Math.abs(total)).padStart(2, "0").split("");
-
-      const elements = document.createElement("div");
-      elements.className = "total-elements";
-
-      const elementRow = document.createElement("div");
-      elementRow.className = "total-element-row";
-      elementRow.style.gridTemplateColumns =
-        `repeat(${digits.length}, 22px)`;
-
-      digits.forEach(digit => {
-        const elementNode = document.createElement("div");
-        elementNode.className = "total-element";
-        elementNode.textContent = elementMap[Number(digit)];
-        elementRow.appendChild(elementNode);
-      });
-
-      elements.appendChild(elementRow);
-
-      // 查詢命宮星名
-      const starName = destinyStarMap[Number(total)];
-
-      // 建立星名元素
-      if (starName) {
-        const star = document.createElement("div");
-        star.className = "total-star";
-        star.textContent = starName;
-        area.appendChild(star);
-      }
-
-      area.appendChild(number);
-      area.appendChild(label);
-      area.appendChild(elements);
-
-      return area;
-    }
-
-    // 遷移宮：與命宮使用相同的定位，標題及數字整體對齊
-    function createMigrationArea(value) {
-      const area = document.createElement("div");
-      area.className = "migration-area";
-
-      const label = document.createElement("div");
-      label.className = "grid-name";
-      label.textContent = "遷移宮";
-
-      const number = document.createElement("div");
-      number.className = "migration-number";
-      number.textContent = twoDigits(value);
-
-      area.appendChild(number);
-      area.appendChild(label);
-
-      return area;
-    }
-
-    function createSpecialRow(label, value) {
-      const row = document.createElement("div");
-      row.className = "special-row";
-
-      const name = document.createElement("div");
-      name.className = "special-label";
-      name.textContent = label;
-
-      const number = document.createElement("div");
-      number.className = "special-number";
-      number.textContent = twoDigits(value);
-
-      row.appendChild(name);
-      row.appendChild(number);
-
-      return row;
-    }
-
-    // 顯示結果
-    function showCharacterStrokes(name, strokes, grids) {
-      const container = document.getElementById("nameStrokes");
-      container.innerHTML = "";
-
-      const nameCharacters = [...name];
-      const surnameLength = surnameType === "compound" ? 2 : 1;
-      const givenLength = nameCharacters.length - surnameLength;
-      const givenStrokes = strokes.slice(surnameLength);
-
-      const showSurnameOne = surnameLength === 1;
-      const showGivenOne = givenLength === 1;
-
-      // 第一欄：姓名筆畫＋遷移宮
-      const strokeColumn = createColumn("stroke-column");
-      const strokeRows = document.createElement("div");
-      strokeRows.className = "character-rows";
-
-      strokes.forEach(value => {
-        strokeRows.appendChild(
-          createCharacterRow(value, "character-stroke")
-        );
-      });
-
-      strokeColumn.appendChild(strokeRows);
-
-      // 遷移宮與命宮放在相同高度
-      strokeColumn.appendChild(
-        createMigrationArea(calculateMigration(givenStrokes))
-      );
-
-      // 第二欄：姓名文字＋命宮
-      const nameColumn = createColumn("name-column");
-      const nameRows = document.createElement("div");
-      nameRows.className = "character-rows";
-
-      nameCharacters.forEach((character, index) => {
-        const position = index < surnameLength ? "surname" : "given";
-
-        nameRows.appendChild(
-          createNameCharacterRow(
-            character,
-            position,
-            showSurnameOne && index === 0,
-            showGivenOne && index === nameCharacters.length - 1
-          )
-        );
-      });
-
-      nameColumn.appendChild(nameRows);
-
-      nameColumn.appendChild(createTotalArea(grids.total));
-
-      // 第三欄：天格、人格、地格
-      const gridColumn = createColumn("grid-column");
-
-      const gridRows = document.createElement("div");
-      gridRows.className = "grid-rows";
-
-      gridRows.appendChild(
-        createGridRow("天格", grids.heaven, getElement(grids.heaven))
-      );
-
-      gridRows.appendChild(
-        createGridRow("人格", grids.personality, getElement(grids.personality))
-      );
-
-      gridRows.appendChild(
-        createGridRow("地格", grids.earth, getElement(grids.earth))
-      );
-
-      gridColumn.appendChild(gridRows);
-
-      // 第四欄：動力、創意
-      const specialColumn = createColumn("special-column");
-      const specialRows = document.createElement("div");
-      specialRows.className = "special-rows";
-
-      specialRows.appendChild(createSpecialRow("動力", "待確認"));
-      specialRows.appendChild(createSpecialRow("創意", "待確認"));
-
-      specialColumn.appendChild(specialRows);
-
-      container.appendChild(strokeColumn);
-      container.appendChild(nameColumn);
-      container.appendChild(gridColumn);
-      container.appendChild(specialColumn);
-    }    // 來源說明：只保留部首推算提示
-    function showSourceNote(records) {
-      const container = document.getElementById("sourceNote");
-
-      const derivedCharacters = records
-        .filter(item => item.status === "derived")
-        .map(item => item.character);
-
-      const notes = [];
-
-      if (derivedCharacters.length > 0) {
-        notes.push(
-          "「" + derivedCharacters.join("、") +
-          "」採用康熙部首筆畫資料推算，原文未明確標示筆畫數，尚非逐字人工核定。"
-        );
-      }
-
-      container.textContent = notes.join(" ");
-    }
-
-    // 五宮卡片：本階段只完成視覺與互動，尚未套用未確認的人格配對規則
-    function renderPalaceCards(grids, migration) {
-      const cards = document.getElementById("palaceCards");
-      const explanation = document.getElementById("palaceExplanation");
-      const starNameNode = document.getElementById("starMeaningName");
-
-      currentPalaceData = [
-        { id: "destiny", value: grids.total, element: getElement(grids.total), className: "destiny" },
-        { id: "heaven", value: grids.heaven, element: getElement(grids.heaven), className: "heaven" },
-        { id: "personality", value: grids.personality, element: getElement(grids.personality), className: "personality" },
-        { id: "earth", value: grids.earth, element: getElement(grids.earth), className: "earth" },
-        { id: "migration", value: migration, element: getElement(migration), className: "migration" }
-      ];
-
-      cards.innerHTML = "";
-
-      currentPalaceData.forEach(item => {
-        const label = palaceLabels[item.id];
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "palace-card palace-card--" + item.className;
-        button.setAttribute("aria-expanded", String(selectedPalaceId === item.id));
-        button.setAttribute("aria-controls", "palaceExplanation");
-
-        const top = document.createElement("div");
-        top.className = "palace-topline";
-
-        const titleWrap = document.createElement("div");
-        const title = document.createElement("div");
-        title.className = "palace-title";
-        title.textContent = label.title;
-
-        const subtitle = document.createElement("span");
-        subtitle.className = "palace-subtitle";
-        subtitle.textContent = label.subtitle;
-
-        titleWrap.appendChild(title);
-        titleWrap.appendChild(subtitle);
-
-        const arrow = document.createElement("span");
-        arrow.className = "palace-arrow";
-        arrow.textContent = selectedPalaceId === item.id ? "⌃" : "⌄";
-        top.appendChild(titleWrap);
-        top.appendChild(arrow);
-
-        const numberLine = document.createElement("div");
-        numberLine.className = "palace-numberline";
-
-        const number = document.createElement("span");
-        number.className = "palace-number";
-        number.textContent = twoDigits(item.value);
-
-        const element = document.createElement("span");
-        element.className = "palace-element";
-        element.textContent = item.element;
-
-        numberLine.appendChild(number);
-        numberLine.appendChild(element);
-
-        const hint = document.createElement("div");
-        hint.className = "palace-card-hint";
-        hint.textContent = selectedPalaceId === item.id ? "目前展開中" : "點擊查看宮位解說";
-
-        button.appendChild(top);
-        button.appendChild(numberLine);
-        button.appendChild(hint);
-
-        button.addEventListener("click", () => {
-          selectedPalaceId = selectedPalaceId === item.id ? null : item.id;
-          renderPalaceCards(grids, migration);
-        });
-
-        if (selectedPalaceId === item.id) button.classList.add("is-selected");
-        cards.appendChild(button);
-      });
-
-      if (selectedPalaceId) {
-        const label = palaceLabels[selectedPalaceId];
-        explanation.hidden = false;
-        explanation.innerHTML = "";
-
-        const heading = document.createElement("div");
-        heading.className = "explanation-heading";
-        heading.textContent = label.title + "｜" + label.subtitle + " 解說";
-
-        const switcher = document.createElement("div");
-        switcher.className = "explanation-switch";
-
-        ["simple", "advanced"].forEach(mode => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = mode === "simple" ? "簡易版" : "進階版";
-          button.className = explanationMode === mode ? "active" : "";
-          button.addEventListener("click", () => {
-            explanationMode = mode;
-            renderPalaceCards(grids, migration);
-          });
-          switcher.appendChild(button);
-        });
-
-        const content = document.createElement("div");
-        content.className = "explanation-placeholder";
-        content.textContent = explanationMode === "simple"
-          ? "簡易版解說區已預留。待五行人格配對及解說資料確認後，將在此呈現性格重點、三項特質標籤與互動建議。"
-          : "進階版解說區已預留。待資料確認後，將在此呈現職場情境與建議、人際互動與衝突處理，以及盲點與充電方式。";
-
-        explanation.appendChild(heading);
-        explanation.appendChild(switcher);
-        explanation.appendChild(content);
-      } else {
-        explanation.hidden = true;
-        explanation.innerHTML = "";
-      }
-
-      const starName = destinyStarMap[Number(grids.total)];
-      starNameNode.textContent = starName || "星曜意義預留區";
-    }
-
-    function displayResult(name, strokes, records) {
-      const grids = calculateGrids(strokes);
-
-      showCharacterStrokes(name, strokes, grids);
-      renderPalaceCards(
-        grids,
-        calculateMigration(strokes.slice(surnameType === "compound" ? 2 : 1))
-      );
-      showSourceNote(records);
-
-      resultPlaceholder.classList.add("hidden");
-      resultContent.classList.add("visible");
-      errorPanel.classList.remove("visible");
-    }
-
-    // 錯誤提示
-    function showDictionaryErrors(results) {
-      const failed = results.filter(item => !item.success);
-      errorPanel.innerHTML = "";
-
-      const title = document.createElement("div");
-      title.textContent =
-        "以下字形目前無法確認康熙筆畫，因此暫停本次五格計算：";
-
-      errorPanel.appendChild(title);
-
-      const list = document.createElement("ul");
-      list.className = "error-list";
-
-      failed.forEach(item => {
-        const li = document.createElement("li");
-
-        const character = document.createElement("span");
-        character.className = "error-character";
-        character.textContent = item.character + "：";
-
-        const description = document.createElement("span");
-
-        if (item.reason === "missing") {
-          description.textContent = "字庫中沒有這個字形的資料。";
-        } else if (item.reason === "conflict") {
-          description.textContent = "來源筆畫與康熙原文不一致，待確認。";
-        } else if (item.reason === "pending") {
-          description.textContent = "目前沒有可確認的獨立康熙字形資料，待確認。";
-        } else {
-          description.textContent = "目前資料尚未確認，暫停計算。";
-        }
-
-        li.appendChild(character);
-        li.appendChild(description);
-        list.appendChild(li);
-      });
-
-      errorPanel.appendChild(list);
-      errorPanel.classList.add("visible");
-
-      resultPlaceholder.classList.add("hidden");
-      resultContent.classList.remove("visible");
-    }
-
-    // 查詢姓名
-    function submitName() {
-      const name = nameInput.value.trim();
-
-      message.textContent = "";
-      errorPanel.classList.remove("visible");
-
-      if (!name) {
-        message.textContent = "請先輸入姓名。";
-        return;
-      }
-
-      if (!/^\p{Script=Han}{2,4}$/u.test(name)) {
-        message.textContent = "請輸入 2 至 4 個中文字。";
-        return;
-      }
-
-      if (!dictionary) {
-        message.textContent =
-          "康熙字庫尚未成功載入，請重新整理頁面後再試。";
-        return;
-      }
-
-      const surnameLength = surnameType === "compound" ? 2 : 1;
-      const nameCharacters = [...name];
-      const givenLength = nameCharacters.length - surnameLength;
-
-      if (givenLength < 1) {
-        message.textContent =
-          "姓名字數與所選的姓氏類型不符，請確認後再查詢。";
-        return;
-      }
-
-      if (
-        (givenType === "single" && givenLength !== 1) ||
-        (givenType === "double" && givenLength < 2)
-      ) {
-        message.textContent =
-          "姓名字數與所選的名字類型不符，請確認後再查詢。";
-        return;
-      }
-
-      const results = nameCharacters.map(character =>
-        getCharacterStrokes(character)
-      );
-
-      if (results.some(item => !item.success)) {
-        showDictionaryErrors(results);
-        message.textContent =
-          "本次姓名有字形待確認，未執行五格計算。";
-        return;
-      }
-
-      const strokes = results.map(item => item.strokes);
-
-      displayResult(
-        name,
-        strokes,
-        results.map(item => item.record)
-      );
-
-      saveHistory(name);
-      renderHistory();
-      message.textContent = "";
-    }
-
-    // 清除
-    function clearName() {
-      nameInput.value = "";
-      message.textContent = "";
-
-      surnameType = "single";
-      givenType = "double";
-
-      updateTypeButtons();
-
-      resultContent.classList.remove("visible");
-      resultPlaceholder.classList.remove("hidden");
-      errorPanel.classList.remove("visible");
-      selectedPalaceId = null;
-      explanationMode = "simple";
-
-      nameInput.focus();
-    }
-
-    // 初始化
-    updateTypeButtons();
-    renderHistory();
-    loadDictionary();
-
-    // 啟用離線快取
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .then(() => {
-            console.log("離線功能已啟用");
-          })
-          .catch(error => {
-            console.error("離線功能啟用失敗：", error);
-          });
-      });
-    }
-  </script>
+    li.append(character,description);
+    list.appendChild(li);
+  });
+
+  errorPanel.appendChild(list);
+  errorPanel.classList.add("visible");
+  resultPlaceholder.classList.add("hidden");
+  resultContent.classList.remove("visible");
+}
+
+function submitName(){
+  const name=nameInput.value.trim();
+  message.textContent="";
+  errorPanel.classList.remove("visible");
+
+  if(!name){
+    message.textContent="請先輸入姓名。";
+    return;
+  }
+
+  if(!/^\p{Script=Han}{2,4}$/u.test(name)){
+    message.textContent="請輸入 2 至 4 個中文字。";
+    return;
+  }
+
+  if(!dictionary){
+    message.textContent="康熙字庫尚未成功載入，請重新整理頁面後再試。";
+    return;
+  }
+
+  const surnameLength=surnameType==="compound"?2:1;
+  const nameCharacters=[...name];
+  const givenLength=nameCharacters.length-surnameLength;
+
+  if(givenLength<1){
+    message.textContent="姓名字數與所選的姓氏類型不符，請確認後再查詢。";
+    return;
+  }
+
+  if(
+    (givenType==="single"&&givenLength!==1)||
+    (givenType==="double"&&givenLength<2)
+  ){
+    message.textContent="姓名字數與所選的名字類型不符，請確認後再查詢。";
+    return;
+  }
+
+  const results=nameCharacters.map(character=>getCharacterStrokes(character));
+
+  if(results.some(item=>!item.success)){
+    showDictionaryErrors(results);
+    message.textContent="本次姓名有字形待確認，未執行五格計算。";
+    return;
+  }
+
+  const strokes=results.map(item=>item.strokes);
+  displayResult(name,strokes,results.map(item=>item.record));
+  saveHistory(name);
+  renderHistory();
+  message.textContent="";
+}
+
+function clearName(){
+  nameInput.value="";
+  message.textContent="";
+  surnameType="single";
+  givenType="double";
+  updateTypeButtons();
+
+  resultContent.classList.remove("visible");
+  resultPlaceholder.classList.remove("hidden");
+  errorPanel.classList.remove("visible");
+
+  selectedPalaceId=null;
+  explanationMode="simple";
+  nameInput.focus();
+}
+
+updateTypeButtons();
+renderHistory();
+loadDictionary();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(()=>console.log("離線功能已啟用"))
+      .catch(error=>console.error("離線功能啟用失敗：",error));
+  });
+}
+</script>
 </body>
 </html>
