@@ -470,15 +470,14 @@
     }
 
     /* 命宮星名稱 */
-    
-     .total-star {
-  margin-top: 2px;
-  font-size: 16px;
-  color: #c34a36 !important;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-    
+
+    .total-star {
+      margin-top: 2px;
+      font-size: 16px;
+      color: #c34a36 !important;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
 
     .grid-column {
       display: flex;
@@ -607,7 +606,243 @@
       padding-left: 20px;
     }
 
-    .result-placeholder.hidden { display: none; }
+    .result-placeholder.hidden { display: none; }    /* ===== 新版五宮介面 ===== */
+    :root {
+      --page: #F2F3F1;
+      --ink: #FFFFFF;
+      --accent: #E7FE55;
+      --graphite: #343A40;
+      --jade: #A6CFB8;
+      --pink: #DC308F;
+      --pink-soft: #D0A8C9;
+      --ocean: #457BF1;
+      --migration-orange: #D88968;
+    }
+
+    body { background: #F2F3F1; color: #252B2F; }
+    .section { border-radius: 18px; box-shadow: 0 10px 30px rgba(30,38,42,.06); }
+    .result-section { background: #20252A; border-color: #343A40; color: #FFFFFF; }
+    .result-section h2 { color: #FFFFFF; }
+    .result-placeholder {
+      border-color: rgba(255,255,255,.18);
+      background: #292F35;
+      color: #FFFFFF;
+    }
+    .result-title { color: #FFFFFF; }
+    .result-description { color: rgba(255,255,255,.68); }
+    .result-icon { background: rgba(231,254,85,.12); color: #E7FE55; }
+    .result-subheading {
+      width: min(100%, 430px);
+      margin: 24px auto 10px;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      letter-spacing: 1.2px;
+    }
+
+    .name-strokes {
+      background: #292F35;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+    }
+    .character { color: #FFFFFF; }
+    .character-stroke, .grid-number, .migration-number, .total-number { color: #E7FE55; }
+    .total-label, .grid-name, .total-element, .grid-element, .special-label { color: rgba(255,255,255,.78); }
+    .total-star { color: #E7FE55 !important; }
+    .special-number { color: #FFFFFF; }
+
+    .palace-dashboard {
+      width: min(100%, 680px);
+      margin: 22px auto 0;
+      color: #FFFFFF;
+    }
+    .palace-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .palace-card {
+      position: relative;
+      min-width: 0;
+      min-height: 154px;
+      padding: 17px 18px;
+      overflow: hidden;
+      isolation: isolate;
+      text-align: left;
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 15px;
+      background: #171B20;
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .palace-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -2px;
+      opacity: .72;
+      filter: blur(19px);
+      pointer-events: none;
+    }
+    .palace-card:hover { transform: translateY(-2px); }
+    .palace-card:focus-visible { outline: 2px solid #E7FE55; outline-offset: 3px; }
+    .palace-card.is-selected {
+      border-color: #E7FE55;
+      box-shadow: 0 0 0 1px rgba(231,254,85,.28), 0 10px 28px rgba(0,0,0,.22);
+    }
+    .palace-card--destiny {
+      grid-column: 1 / -1;
+      min-height: 188px;
+      padding: 22px 24px;
+      background: linear-gradient(125deg, #493D4B 0%, #655064 55%, #343A40 100%);
+    }
+    .palace-card--destiny::before {
+      background: radial-gradient(ellipse at 80% 0%, #D99A91 0%, transparent 62%);
+    }
+    .palace-card--heaven { background: linear-gradient(135deg, #253B32, #344D42 72%, #202A27); }
+    .palace-card--heaven::before { background: radial-gradient(ellipse at 100% 0%, #A6CFB8 0%, transparent 65%); }
+    .palace-card--personality { background: linear-gradient(135deg, #48233A, #72264F 70%, #392332); }
+    .palace-card--personality::before { background: radial-gradient(ellipse at 100% 0%, #D0A8C9 0%, #DC308F 35%, transparent 70%); }
+    .palace-card--earth { background: linear-gradient(135deg, #111B2C, #14213A 70%, #101722); }
+    .palace-card--earth::before { background: radial-gradient(ellipse at 100% 0%, #457BF1 0%, transparent 68%); }
+    .palace-card--migration { background: linear-gradient(135deg, #49352F, #704B3E 70%, #292D37); }
+    .palace-card--migration::before { background: radial-gradient(ellipse at 100% 0%, #457BF1 0%, #D88968 35%, transparent 72%); }
+
+    .palace-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+    .palace-title {
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .6px;
+    }
+    .palace-subtitle {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+      letter-spacing: .4px;
+    }
+    .palace-numberline {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 19px;
+    }
+    .palace-number {
+      color: #FFFFFF;
+      font-size: 39px;
+      font-weight: 720;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .5px;
+    }
+    .palace-element {
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .palace-card--destiny .palace-number { font-size: 52px; }
+    .palace-card--destiny .palace-title { font-size: 19px; }
+    .palace-card-hint {
+      margin-top: 12px;
+      color: #E7FE55;
+      font-size: 11px;
+      letter-spacing: .5px;
+    }
+    .palace-arrow {
+      color: #E7FE55;
+      font-size: 17px;
+      transition: transform .2s ease;
+    }
+    .palace-card.is-selected .palace-arrow { transform: rotate(180deg); }
+
+    .palace-explanation {
+      margin-top: 14px;
+      padding: 19px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 15px;
+      background: #292F35;
+      color: #FFFFFF;
+    }
+    .explanation-heading {
+      margin-bottom: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .explanation-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 15px;
+      border-radius: 9px;
+      background: #171B20;
+    }
+    .explanation-switch button {
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 13px;
+      background: transparent;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .explanation-switch button.active {
+      background: #E7FE55;
+      color: #20252A;
+      font-weight: 700;
+    }
+    .explanation-placeholder {
+      color: rgba(255,255,255,.7);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .star-meaning-card {
+      margin-top: 14px;
+      padding: 17px 19px;
+      border: 1px solid rgba(231,254,85,.2);
+      border-radius: 14px;
+      background: linear-gradient(120deg, #292F35, #22272D);
+    }
+    .star-meaning-heading {
+      color: rgba(255,255,255,.72);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    .star-meaning-name {
+      margin-top: 8px;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .star-meaning-placeholder {
+      margin-top: 5px;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .source-note {
+      background: #292F35;
+      color: rgba(255,255,255,.68);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    @media (max-width: 520px) {
+      .palace-cards { gap: 9px; }
+      .palace-card { min-height: 142px; padding: 14px 13px; }
+      .palace-card--destiny { min-height: 166px; padding: 18px; }
+      .palace-title { font-size: 14px; }
+      .palace-subtitle { font-size: 11px; }
+      .palace-number { font-size: 33px; }
+      .palace-card--destiny .palace-number { font-size: 45px; }
+      .palace-element { font-size: 15px; }
+    }
 
     @media (max-width: 760px) {
       body { padding: 22px 16px; }
@@ -790,7 +1025,19 @@
         </div>
 
         <div id="resultContent" class="result-content">
+          <div class="result-subheading">姓名筆畫拆解</div>
           <div id="nameStrokes" class="name-strokes"></div>
+
+          <section class="palace-dashboard" aria-label="五宮分析">
+            <div id="palaceCards" class="palace-cards"></div>
+            <div id="palaceExplanation" class="palace-explanation" hidden></div>
+            <section class="star-meaning-card">
+              <div class="star-meaning-heading">命宮星曜意義</div>
+              <div id="starMeaningName" class="star-meaning-name">星曜意義預留區</div>
+              <div class="star-meaning-placeholder">星曜解說內容待整理，確認資料後再加入。</div>
+            </section>
+          </section>
+
           <div id="sourceNote" class="source-note"></div>
         </div>
 
@@ -820,6 +1067,17 @@
     let surnameType = "single";
     let givenType = "double";
     let dictionary = null;
+    let selectedPalaceId = null;
+    let explanationMode = "simple";
+    let currentPalaceData = [];
+
+    const palaceLabels = {
+      destiny: { title: "命宮", subtitle: "命宮" },
+      heaven: { title: "天格", subtitle: "父母宮" },
+      personality: { title: "人格", subtitle: "疾惡宮" },
+      earth: { title: "地格", subtitle: "奴僕宮" },
+      migration: { title: "遷移宮", subtitle: "遷移宮" }
+    };
 
     const HISTORY_KEY = "jiugong_name_history";
     const MAX_HISTORY = 8;
@@ -971,9 +1229,7 @@
     nameInput.addEventListener("input", () => {
       detectNameType(nameInput.value.trim());
       message.textContent = "";
-    });
-
-    // 歷史查詢
+    });    // 歷史查詢
     function getHistory() {
       try {
         const records = JSON.parse(localStorage.getItem(HISTORY_KEY));
@@ -1225,57 +1481,55 @@
     }
 
     // 命宮：加總數字只顯示一次，五行依數字個位分別呈現
-    
-function createTotalArea(total) {
-  const area = document.createElement("div");
-  area.className = "total-area";
 
-  const label = document.createElement("div");
-  label.className = "total-label";
-  label.textContent = "命宮";
+    function createTotalArea(total) {
+      const area = document.createElement("div");
+      area.className = "total-area";
 
-  const number = document.createElement("div");
-  number.className = "total-number";
-  number.textContent = twoDigits(total);
+      const label = document.createElement("div");
+      label.className = "total-label";
+      label.textContent = "命宮";
 
-  const digits = String(Math.abs(total)).padStart(2, "0").split("");
+      const number = document.createElement("div");
+      number.className = "total-number";
+      number.textContent = twoDigits(total);
 
-  const elements = document.createElement("div");
-  elements.className = "total-elements";
+      const digits = String(Math.abs(total)).padStart(2, "0").split("");
 
-  const elementRow = document.createElement("div");
-  elementRow.className = "total-element-row";
-  elementRow.style.gridTemplateColumns =
-    `repeat(${digits.length}, 22px)`;
+      const elements = document.createElement("div");
+      elements.className = "total-elements";
 
-  digits.forEach(digit => {
-    const elementNode = document.createElement("div");
-    elementNode.className = "total-element";
-    elementNode.textContent = elementMap[Number(digit)];
-    elementRow.appendChild(elementNode);
-  });
+      const elementRow = document.createElement("div");
+      elementRow.className = "total-element-row";
+      elementRow.style.gridTemplateColumns =
+        `repeat(${digits.length}, 22px)`;
 
-  elements.appendChild(elementRow);
+      digits.forEach(digit => {
+        const elementNode = document.createElement("div");
+        elementNode.className = "total-element";
+        elementNode.textContent = elementMap[Number(digit)];
+        elementRow.appendChild(elementNode);
+      });
 
-  // 查詢命宮星名
-  const starName = destinyStarMap[Number(total)];
+      elements.appendChild(elementRow);
 
-  // 建立星名元素
-  if (starName) {
-    const star = document.createElement("div");
-    star.className = "total-star";
-    star.textContent = starName;
-    area.appendChild(star);
-  }
+      // 查詢命宮星名
+      const starName = destinyStarMap[Number(total)];
 
-  area.appendChild(number);
-  area.appendChild(label);
-  area.appendChild(elements);
+      // 建立星名元素
+      if (starName) {
+        const star = document.createElement("div");
+        star.className = "total-star";
+        star.textContent = starName;
+        area.appendChild(star);
+      }
 
-  return area;
-}
+      area.appendChild(number);
+      area.appendChild(label);
+      area.appendChild(elements);
 
-    
+      return area;
+    }
 
     // 遷移宮：與命宮使用相同的定位，標題及數字整體對齊
     function createMigrationArea(value) {
@@ -1401,9 +1655,7 @@ function createTotalArea(total) {
       container.appendChild(nameColumn);
       container.appendChild(gridColumn);
       container.appendChild(specialColumn);
-    }
-
-    // 來源說明：只保留部首推算提示
+    }    // 來源說明：只保留部首推算提示
     function showSourceNote(records) {
       const container = document.getElementById("sourceNote");
 
@@ -1423,10 +1675,132 @@ function createTotalArea(total) {
       container.textContent = notes.join(" ");
     }
 
+    // 五宮卡片：本階段只完成視覺與互動，尚未套用未確認的人格配對規則
+    function renderPalaceCards(grids, migration) {
+      const cards = document.getElementById("palaceCards");
+      const explanation = document.getElementById("palaceExplanation");
+      const starNameNode = document.getElementById("starMeaningName");
+
+      currentPalaceData = [
+        { id: "destiny", value: grids.total, element: getElement(grids.total), className: "destiny" },
+        { id: "heaven", value: grids.heaven, element: getElement(grids.heaven), className: "heaven" },
+        { id: "personality", value: grids.personality, element: getElement(grids.personality), className: "personality" },
+        { id: "earth", value: grids.earth, element: getElement(grids.earth), className: "earth" },
+        { id: "migration", value: migration, element: getElement(migration), className: "migration" }
+      ];
+
+      cards.innerHTML = "";
+
+      currentPalaceData.forEach(item => {
+        const label = palaceLabels[item.id];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "palace-card palace-card--" + item.className;
+        button.setAttribute("aria-expanded", String(selectedPalaceId === item.id));
+        button.setAttribute("aria-controls", "palaceExplanation");
+
+        const top = document.createElement("div");
+        top.className = "palace-topline";
+
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "palace-title";
+        title.textContent = label.title;
+
+        const subtitle = document.createElement("span");
+        subtitle.className = "palace-subtitle";
+        subtitle.textContent = label.subtitle;
+
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(subtitle);
+
+        const arrow = document.createElement("span");
+        arrow.className = "palace-arrow";
+        arrow.textContent = selectedPalaceId === item.id ? "⌃" : "⌄";
+        top.appendChild(titleWrap);
+        top.appendChild(arrow);
+
+        const numberLine = document.createElement("div");
+        numberLine.className = "palace-numberline";
+
+        const number = document.createElement("span");
+        number.className = "palace-number";
+        number.textContent = twoDigits(item.value);
+
+        const element = document.createElement("span");
+        element.className = "palace-element";
+        element.textContent = item.element;
+
+        numberLine.appendChild(number);
+        numberLine.appendChild(element);
+
+        const hint = document.createElement("div");
+        hint.className = "palace-card-hint";
+        hint.textContent = selectedPalaceId === item.id ? "目前展開中" : "點擊查看宮位解說";
+
+        button.appendChild(top);
+        button.appendChild(numberLine);
+        button.appendChild(hint);
+
+        button.addEventListener("click", () => {
+          selectedPalaceId = selectedPalaceId === item.id ? null : item.id;
+          renderPalaceCards(grids, migration);
+        });
+
+        if (selectedPalaceId === item.id) button.classList.add("is-selected");
+        cards.appendChild(button);
+      });
+
+      if (selectedPalaceId) {
+        const label = palaceLabels[selectedPalaceId];
+        explanation.hidden = false;
+        explanation.innerHTML = "";
+
+        const heading = document.createElement("div");
+        heading.className = "explanation-heading";
+        heading.textContent = label.title + "｜" + label.subtitle + " 解說";
+
+        const switcher = document.createElement("div");
+        switcher.className = "explanation-switch";
+
+        ["simple", "advanced"].forEach(mode => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = mode === "simple" ? "簡易版" : "進階版";
+          button.className = explanationMode === mode ? "active" : "";
+          button.addEventListener("click", () => {
+            explanationMode = mode;
+            renderPalaceCards(grids, migration);
+          });
+          switcher.appendChild(button);
+        });
+
+        const content = document.createElement("div");
+        content.className = "explanation-placeholder";
+        content.textContent = explanationMode === "simple"
+          ? "簡易版解說區已預留。待五行人格配對及解說資料確認後，將在此呈現性格重點、三項特質標籤與互動建議。"
+          : "進階版解說區已預留。待資料確認後，將在此呈現職場情境與建議、人際互動與衝突處理，以及盲點與充電方式。";
+
+        explanation.appendChild(heading);
+        explanation.appendChild(switcher);
+        explanation.appendChild(content);
+      } else {
+        explanation.hidden = true;
+        explanation.innerHTML = "";
+      }
+
+      const starName = destinyStarMap[Number(grids.total)];
+      starNameNode.textContent = starName || "星曜意義預留區";
+    }
+
     function displayResult(name, strokes, records) {
       const grids = calculateGrids(strokes);
 
       showCharacterStrokes(name, strokes, grids);
+      renderPalaceCards(
+        grids,
+        calculateMigration(strokes.slice(surnameType === "compound" ? 2 : 1))
+      );
       showSourceNote(records);
 
       resultPlaceholder.classList.add("hidden");
@@ -1558,6 +1932,8 @@ function createTotalArea(total) {
       resultContent.classList.remove("visible");
       resultPlaceholder.classList.remove("hidden");
       errorPanel.classList.remove("visible");
+      selectedPalaceId = null;
+      explanationMode = "simple";
 
       nameInput.focus();
     }
