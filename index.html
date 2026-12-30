@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F2F3F1">
 <link rel="manifest" href="./manifest.json">
-<title>九宮姓名學計算機</title>
+<title>姓名筆畫計算機</title>
 
 <style>
 *{box-sizing:border-box}
@@ -68,13 +68,13 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:1.3px}
   display:grid;
   grid-template-columns:minmax(300px,.78fr) minmax(0,1.62fr);
   gap:24px;
-  align-items:start;
+  align-items:stretch;
 }
 
 .section{
   min-width:0;padding:27px;border:1px solid #E1E4E1;
   border-radius:17px;background:white;box-shadow:var(--shadow);
-}
+height:100%;}
 
 .section-heading{
   display:flex;align-items:center;justify-content:space-between;
@@ -258,10 +258,7 @@ h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
 .special-label{color:rgba(255,255,255,.7);font-size:12px;white-space:nowrap}
 .special-number{color:#D1D5D3;font-size:25px;font-weight:650}
 
-/* ==================================================
-   五宮分析卡片：中心深色光暈＋外圍彩色漸層
-   五宮文字整組置中
-   ================================================== */
+/* 五宮分析卡片：柔霧漸層，消除圓形光暈邊界 */
 
 .palace-dashboard{
   width:min(100%,430px);
@@ -275,8 +272,6 @@ h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
   gap:13px;
 }
 
-/* 五張卡片統一尺寸與置中排版 */
-
 .palace-card{
   position:relative;
   isolation:isolate;
@@ -285,23 +280,19 @@ h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
   flex-direction:column;
   align-items:center;
   justify-content:center;
-
   min-width:0;
   min-height:154px;
   padding:14px 16px;
-
   font-family:inherit;
   text-align:center;
   color:white;
-
-  border:1.5px solid transparent;
+  border:none;
   border-radius:13px;
   background-color:#171B20;
   background-clip:padding-box;
-
-  box-shadow:0 8px 22px rgba(0,0,0,.2);
+  box-shadow:0 7px 20px rgba(0,0,0,.16);
   cursor:pointer;
-  transition:border-color .25s,box-shadow .25s,transform .25s,filter .25s;
+  transition:box-shadow .25s,transform .25s,filter .25s;
 }
 
 .palace-card>*{
@@ -319,202 +310,130 @@ h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
 }
 
 .palace-card.is-selected{
-  border-color:var(--accent);
-  box-shadow:0 0 0 1px rgba(238,196,18,.35),0 0 22px rgba(238,196,18,.12);
+  box-shadow:0 0 18px rgba(238,196,18,.13),
+             0 7px 20px rgba(0,0,0,.16);
 }
 
-/* 漸層描邊 */
-
+/* 不使用外框，保留原本五宮漸層色塊 */
 .palace-card::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:2;
-  border-radius:inherit;
-  padding:1.5px;
-  background:var(--palace-border);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
-  pointer-events:none;
-  opacity:.8;
-  transition:opacity .25s;
+  content:none;
 }
 
-.palace-card:hover::after{opacity:1}
-
-/* 命宮：紫玫瑰色 */
+/* 命宮：紫玫瑰 */
 
 .palace-card--destiny{
   grid-column:1/-1;
-
-  --palace-border:linear-gradient(
-    145deg,#D8C8D9 0%,#B58AA8 45%,#E2D2DF 100%
-  );
+  --palace-border:linear-gradient(145deg,#D8C8D9,#B58AA8,#E2D2DF);
 
   background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(18,10,14,.96) 0%,
-      rgba(38,14,27,.78) 34%,
-      rgba(181,138,168,.10) 68%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(216,200,217,.62) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 88% 85%,
-      rgba(181,138,168,.52) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      155deg,#D8C8D9 0%,#B58AA8 52%,#D8C8D9 100%
-    );
+    radial-gradient(ellipse 72% 95% at 8% 0%,
+      rgba(216,200,217,.34) 0%,
+      rgba(216,200,217,.16) 34%,
+      transparent 76%),
+    radial-gradient(ellipse 78% 100% at 100% 100%,
+      rgba(181,138,168,.34) 0%,
+      rgba(181,138,168,.13) 38%,
+      transparent 78%),
+    linear-gradient(115deg,
+      #30232D 0%,
+      #21191F 42%,
+      #30212B 72%,
+      #493044 100%);
 
-  box-shadow:
-    inset 0 0 34px rgba(181,138,168,.16),
-    0 10px 25px rgba(0,0,0,.2);
+  box-shadow:inset 0 0 30px rgba(181,138,168,.10),
+             0 10px 25px rgba(0,0,0,.2);
 }
 
-/* 天格：玉綠色 */
+/* 天格：玉綠 */
 
 .palace-card--heaven{
-  --palace-border:linear-gradient(
-    145deg,#D0E7D9 0%,#75B99A 48%,#C5E0D1 100%
-  );
+  --palace-border:linear-gradient(145deg,#D0E7D9,#75B99A,#C5E0D1);
 
   background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(10,19,14,.97) 0%,
-      rgba(23,42,31,.78) 34%,
-      rgba(117,185,154,.10) 68%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(197,224,209,.64) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 88% 85%,
-      rgba(166,207,184,.56) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      155deg,#C5E0D1 0%,#75B99A 52%,#A6CFB8 100%
-    );
+    radial-gradient(ellipse 75% 100% at 0% 0%,
+      rgba(197,224,209,.36) 0%,
+      rgba(197,224,209,.14) 38%,
+      transparent 78%),
+    radial-gradient(ellipse 80% 100% at 100% 100%,
+      rgba(117,185,154,.34) 0%,
+      rgba(117,185,154,.12) 40%,
+      transparent 78%),
+    linear-gradient(115deg,
+      #202D25 0%,
+      #17221C 45%,
+      #263A2E 100%);
 
-  box-shadow:
-    inset 0 0 34px rgba(166,207,184,.15),
-    0 10px 25px rgba(0,0,0,.2);
+  box-shadow:inset 0 0 30px rgba(166,207,184,.10),
+             0 10px 25px rgba(0,0,0,.2);
 }
 
-/* 人格：粉紅＋寧靜薰衣草雙色 */
+/* 人格：粉紅＋薰衣草 */
 
 .palace-card--personality{
-  --palace-border:linear-gradient(
-    160deg,#D0A8C9,#DC308F,#D0A8C9
-  );
+  --palace-border:linear-gradient(160deg,#D0A8C9,#DC308F,#D0A8C9);
 
   background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(18,10,14,.97) 0%,
-      rgba(38,14,27,.78) 34%,
-      rgba(220,48,143,.10) 68%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(208,168,201,.62) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 88% 85%,
-      rgba(208,168,201,.55) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      155deg,#D0A8C9 0%,#DC308F 52%,#D0A8C9 100%
-    );
+    radial-gradient(ellipse 78% 100% at 0% 0%,
+      rgba(208,168,201,.34) 0%,
+      rgba(208,168,201,.13) 38%,
+      transparent 78%),
+    radial-gradient(ellipse 78% 100% at 100% 100%,
+      rgba(220,48,143,.30) 0%,
+      rgba(208,168,201,.12) 40%,
+      transparent 78%),
+    linear-gradient(115deg,
+      #30212E 0%,
+      #211720 45%,
+      #382033 100%);
 
-  box-shadow:
-    inset 0 0 34px rgba(220,48,143,.14),
-    0 10px 25px rgba(0,0,0,.2);
+  box-shadow:inset 0 0 30px rgba(220,48,143,.10),
+             0 10px 25px rgba(0,0,0,.2);
 }
 
-/* 地格：深海藍色 */
+/* 地格：深海藍 */
 
 .palace-card--earth{
-  --palace-border:linear-gradient(
-    145deg,#B9CCF5 0%,#457BF1 48%,#D0DDF9 100%
-  );
+  --palace-border:linear-gradient(145deg,#B9CCF5,#457BF1,#D0DDF9);
 
   background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(8,13,24,.97) 0%,
-      rgba(19,34,59,.78) 34%,
-      rgba(69,123,241,.10) 68%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(185,204,245,.64) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 88% 85%,
-      rgba(69,123,241,.48) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      155deg,#B9CCF5 0%,#315CA9 52%,#457BF1 100%
-    );
+    radial-gradient(ellipse 78% 100% at 0% 0%,
+      rgba(185,204,245,.36) 0%,
+      rgba(185,204,245,.14) 38%,
+      transparent 78%),
+    radial-gradient(ellipse 78% 100% at 100% 100%,
+      rgba(69,123,241,.32) 0%,
+      rgba(69,123,241,.12) 40%,
+      transparent 78%),
+    linear-gradient(115deg,
+      #202B40 0%,
+      #172033 45%,
+      #263B60 100%);
 
-  box-shadow:
-    inset 0 0 34px rgba(69,123,241,.16),
-    0 10px 25px rgba(0,0,0,.2);
+  box-shadow:inset 0 0 30px rgba(69,123,241,.10),
+             0 10px 25px rgba(0,0,0,.2);
 }
 
-/* 遷移宮：暖橘色＋藍色外框 */
+/* 遷移宮：暖橘＋藍框 */
 
 .palace-card--migration{
-  --palace-border:linear-gradient(
-    145deg,#B9CCF5 0%,#457BF1 48%,#D0DDF9 100%
-  );
+  --palace-border:linear-gradient(145deg,#B9CCF5,#457BF1,#D0DDF9);
 
   background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(22,12,8,.97) 0%,
-      rgba(48,27,18,.78) 34%,
-      rgba(216,137,104,.10) 68%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(235,198,180,.64) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 88% 85%,
-      rgba(216,137,104,.50) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      155deg,#EBC6B4 0%,#D88968 52%,#EBC6B4 100%
-    );
+    radial-gradient(ellipse 78% 100% at 0% 0%,
+      rgba(235,198,180,.36) 0%,
+      rgba(235,198,180,.14) 38%,
+      transparent 78%),
+    radial-gradient(ellipse 78% 100% at 100% 100%,
+      rgba(216,137,104,.32) 0%,
+      rgba(216,137,104,.12) 40%,
+      transparent 78%),
+    linear-gradient(115deg,
+      #39271F 0%,
+      #241A16 45%,
+      #493026 100%);
 
-  box-shadow:
-    inset 0 0 34px rgba(216,137,104,.16),
-    0 10px 25px rgba(0,0,0,.2);
+  box-shadow:inset 0 0 30px rgba(216,137,104,.10),
+             0 10px 25px rgba(0,0,0,.2);
 }
 
 /* 選取狀態 */
@@ -718,8 +637,8 @@ h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px}
   <div class="header-title">
     <div class="brand-mark" aria-hidden="true">✳</div>
     <div>
-      <h1>九宮姓名學計算機</h1>
-      <div class="subtitle">姓名筆畫・五格計算・五行分析</div>
+      <h1>姓名筆畫計算機</h1>
+      <div class="subtitle">用姓名筆畫來推估個性的使用說明書</div>
     </div>
   </div>
   <div class="header-caption">JIUGONG NAME ANALYSIS</div>
@@ -1248,11 +1167,9 @@ function renderPalaceCards(grids,migration){
     element.textContent=item.element;
     numberLine.append(number,element);
 
-    const hint=document.createElement("div");
-    hint.className="palace-card-hint";
-    hint.textContent=selectedPalaceId===item.id?"目前展開中":"點擊查看宮位解說";
 
-    button.append(top,numberLine,hint);
+
+  button.append(top,numberLine);
 
     button.addEventListener("click",()=>{
       selectedPalaceId=selectedPalaceId===item.id?null:item.id;
